@@ -11,8 +11,8 @@ import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
 import "./book-pages.css";
 
-import { BASE_URL, adminRequest } from "./admin-api";
-const API_URL = `${BASE_URL}/books`;
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/books`;
+>>>>>>> origin/feature/vercel
 
 function App() {
   const [page, setPage] = useState("list");
