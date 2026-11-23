@@ -8,7 +8,7 @@ import BookCard from "./components/common/BookCard";
 import Button from "./components/common/Button";
 import "./App.css";
 
-const API_URL = "http://localhost:3000/books";
+const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/books`;
 
 function App() {
   const [page, setPage] = useState("list");

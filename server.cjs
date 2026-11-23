@@ -11,6 +11,8 @@ server.use(express.json({ limit: '20mb' }));
 
 server.use(router);
 
-server.listen(3000, () => {
-  console.log('JSON Server 실행: http://localhost:3000');
+const PORT = process.env.PORT || 3000;
+
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`JSON Server 실행: PORT ${PORT}`);
 });
