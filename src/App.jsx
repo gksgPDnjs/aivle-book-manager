@@ -58,6 +58,38 @@ function App() {
     setPage("edit");
   };
 
+  // 즐겨찾기 등록 및 해제
+  const handleToggleFavorite = async (book) => {
+    try {
+      const response = await fetch(`${API_URL}/${book.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          isFavorite: !Boolean(book.isFavorite),
+        }),
+      });
+
+      if (!response.ok) {
+        throw new Error("즐겨찾기 변경 실패");
+      }
+
+      const updatedBook = await response.json();
+
+      setBooks((prevBooks) =>
+        prevBooks.map((item) =>
+          item.id === updatedBook.id ? updatedBook : item
+        )
+      );
+
+      setSelectedBook((prevBook) =>
+        prevBook?.id === updatedBook.id ? updatedBook : prevBook
+      );
+    } catch (error) {
+      console.error("즐겨찾기 변경 오류:", error);
+      alert("즐겨찾기 변경에 실패했습니다.");
+    }
+  };
+
   const handleCreate = async (newBook) => {
     try {
       const now = new Date().toISOString();
@@ -66,6 +98,7 @@ function App() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...newBook,
+          isFavorite: false,
           createdAt: now,
           updatedAt: now,
         }),
@@ -138,8 +171,12 @@ function App() {
       currentPage={page}
     >
       <div hidden={page !== "list"}>
-        <BookCatalog books={books} status={listStatus} onOpen={handleBookClick}
+        <BookCatalog
+          books={books}
+          status={listStatus}
+          onOpen={handleBookClick}
           onCreate={() => setPage("create")}
+          onToggleFavorite={handleToggleFavorite}
           onRetry={() => {
             setListStatus("loading");
             setListRequest(request => request + 1);
