@@ -31,7 +31,7 @@ test('real server CRUD isolation and session invalidation after restart', async 
   const json = { 'Content-Type': 'application/json' };
   try {
     await start();
-    const create = await fetch(base + '/books', { method: 'POST', headers: json, body: JSON.stringify({ title: 'Test', password: 'book-password' }) });
+    const create = await fetch(base + '/books', { method: 'POST', headers: json, body: JSON.stringify({ title: 'Test', author: 'Test author', content: 'Test content', genre: '소설/시', password: 'book-password' }) });
     assert.equal(create.status, 201);
     const book = await create.json();
     assert.equal(book.passwordHash, undefined);

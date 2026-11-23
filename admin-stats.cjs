@@ -1,12 +1,14 @@
 const DAY = 86400000;
 const KST = 9 * 3600000;
-const categoryOf = book => typeof book.category === 'string' && book.category.trim() ? book.category.trim() : '미분류';
+const { GENRES } = require('./genreClassifier.cjs');
+// The catalog and creation/classification API store the book's field in genre.
+const categoryOf = book => typeof book.genre === 'string' && book.genre.trim() ? book.genre.trim() : '미분류';
 const timestamp = book => typeof book.createdAt === 'string' ? Date.parse(book.createdAt) : NaN;
 
 module.exports = function buildStats(books, { period = 'all', category = '' } = {}, now = Date.now()) {
   // Recent periods include today and the preceding 6/29 calendar days in Korea.
   const start = period === 'all' ? -Infinity : Math.floor((now + KST) / DAY) * DAY - KST - (Number(period) - 1) * DAY;
-  const categories = [...new Set(books.map(categoryOf))].sort((a, b) => a.localeCompare(b, 'ko'));
+  const categories = [...new Set([...GENRES, ...books.map(categoryOf), '미분류'])];
   const filtered = books.filter(book => (!category || categoryOf(book) === category) && (period === 'all' || (timestamp(book) >= start && timestamp(book) <= now)));
   const weekdays = ['일', '월', '화', '수', '목', '금', '토'].map(label => ({ label, count: 0 }));
   const grouped = new Map();
