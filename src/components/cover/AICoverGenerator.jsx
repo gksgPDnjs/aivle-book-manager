@@ -2,10 +2,16 @@
 import { useState } from "react";
 import "./AICoverGenerator.css";
 
-function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
+function AICoverGenerator({ book, onSelect, apiKey, onApiKeyChange, actionLabel = "도서 등록" }) {
 
   // ===== 1. State 정의 =====
-  const [userApiKey, setUserApiKey] = useState("");
+  // 도서 등록 시 부모가 입력값을 관리하고, 도서 수정 시에는 내부 State를 사용합니다.
+  const [localApiKey, setLocalApiKey] = useState("");
+  const userApiKey = apiKey === undefined ? localApiKey : apiKey;
+  const updateApiKey = (value) => {
+    if (apiKey === undefined) setLocalApiKey(value);
+    onApiKeyChange?.(value);
+  };
   const [selectedModel, setSelectedModel] = useState("gpt-image-2");
   const [selectedQuality, setSelectedQuality] = useState("low");
 
@@ -255,7 +261,8 @@ function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
           type="password"
           placeholder="API Key를 입력해주세요"
           value={userApiKey}
-          onChange={(e) => setUserApiKey(e.target.value)}
+          onChange={(e) => updateApiKey(e.target.value)}
+          onInput={(e) => updateApiKey(e.currentTarget.value)}
         />
       </div>
 

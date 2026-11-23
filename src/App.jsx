@@ -177,6 +177,8 @@ function App() {
     try {
       const now = new Date().toISOString();
 
+      // 왼쪽 AI 표지 입력창에서 받은 키는 분류 요청에만 사용됩니다.
+      // 백엔드 server.cjs가 저장 전에 genreApiKey를 제거합니다.
       const response = await fetch(API_URL, {
         method: "POST",
         headers: {
@@ -184,6 +186,7 @@ function App() {
         },
         body: JSON.stringify({
           ...newBook,
+          genreApiKey: newBook.genreApiKey || "",
           isFavorite: false,
           createdAt: now,
           updatedAt: now,
@@ -232,6 +235,7 @@ function App() {
             title: updatedBook.title,
             author: updatedBook.author,
             content: updatedBook.content,
+            genre: updatedBook.genre,
             coverImageUrl: updatedBook.coverImageUrl,
             updatedAt: new Date().toISOString(),
           }),

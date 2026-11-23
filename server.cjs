@@ -5,6 +5,7 @@ const jsonServer = require("json-server");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const crypto = require("node:crypto");
+const { GENRES, classifyGenre } = require("./genreClassifier.cjs");
 
 const server = jsonServer.create();
 const router = jsonServer.router("db.json");
@@ -77,7 +78,8 @@ router.render = (req, res) => {
 // 도서 등록 시 비밀번호 해시 저장
 server.post("/books", async (req, res, next) => {
   try {
-    const { password, passwordHash, id, ...bookData } = req.body;
+    // API Key는 분류 호출에만 사용하고 저장 데이터에서 반드시 제외
+    const { password, passwordHash, id, genreApiKey, ...bookData } = req.body;
 
     if (typeof password !== "string" || password.length < 8) {
       return res.status(400).json({
@@ -85,13 +87,33 @@ server.post("/books", async (req, res, next) => {
       });
     }
 
+    if (
+      typeof bookData.title !== "string" || !bookData.title.trim() ||
+      typeof bookData.author !== "string" || !bookData.author.trim() ||
+      typeof bookData.content !== "string" || !bookData.content.trim()
+    ) {
+      return res.status(400).json({ message: "제목, 저자, 내용을 입력해 주세요." });
+    }
+
+    const genre = await classifyGenre({
+      title: bookData.title,
+      author: bookData.author,
+      content: bookData.content,
+      genre: bookData.genre,
+      apiKey: genreApiKey,
+    });
+
     req.body = {
       ...bookData,
+      genre,
       passwordHash: await bcrypt.hash(password, 12),
     };
 
     next();
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({ message: error.message });
+    }
     next(error);
   }
 });
@@ -182,6 +204,10 @@ server.use("/books/:id", async (req, res, next) => {
         ...safeBody
       } = req.body;
 
+      if (Object.prototype.hasOwnProperty.call(safeBody, "genre") &&
+          !GENRES.includes(safeBody.genre)) {
+        return res.status(400).json({ message: "허용되지 않은 도서 분야입니다." });
+      }
       req.body = safeBody;
     }
 
