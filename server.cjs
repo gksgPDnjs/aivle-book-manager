@@ -5,6 +5,7 @@ const jsonServer = require("json-server");
 const express = require("express");
 const bcrypt = require("bcryptjs");
 const crypto = require("node:crypto");
+const adminAuth = require("./admin-auth.cjs");
 
 const server = jsonServer.create();
 const router = jsonServer.router("db.json");
@@ -60,6 +61,10 @@ const sanitizeBook = (book) => {
   return safeBook;
 };
 
+// Render terminates TLS at its reverse proxy. Do not trust arbitrary proxy chains.
+server.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
+// Mount before JSON Server's permissive CORS, logger and large JSON parser.
+server.use("/admin", adminAuth({ getBooks: () => router.db.get("books").value() || [] }));
 server.use(middlewares);
 server.use(express.json({ limit: "20mb" }));
 
@@ -199,7 +204,7 @@ server.use(router);
 
 // 오류 처리
 server.use((error, req, res, next) => {
-  console.error("서버 오류:", error);
+  console.error("서버 처리 오류");
 
   if (res.headersSent) {
     return next(error);
@@ -210,6 +215,6 @@ server.use((error, req, res, next) => {
   });
 });
 
-server.listen(3000, () => {
+server.listen(process.env.PORT || 3000, () => {
   console.log("JSON Server 실행: http://localhost:3000");
 });

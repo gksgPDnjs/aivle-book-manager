@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "start": "node server.cjs",
+    "test:auth": "node --test tests/admin-auth.test.cjs tests/admin-stats.test.cjs tests/server-smoke.test.cjs"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

@@ -1,14 +1,18 @@
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import MainLayout from "./components/layout/MainLayout";
 import BookCreate from "./pages/BookCreate";
 import BookDetail from "./pages/BookDetail";
 import BookEdit from "./pages/BookEdit";
 import BookCatalog from "./pages/BookCatalog";
+import AdminLogin from "./pages/AdminLogin";
+import AdminButton from "./components/admin/AdminButton";
+import AdminDashboard from "./pages/AdminDashboard";
 import "./App.css";
 import "./book-pages.css";
 
-const API_URL = "http://localhost:3000/books";
+import { BASE_URL, adminRequest } from "./admin-api";
+const API_URL = `${BASE_URL}/books`;
 
 function App() {
   const [page, setPage] = useState("list");
@@ -25,6 +29,40 @@ function App() {
 
   // 수정 인증에 사용한 비밀번호
   const [editPassword, setEditPassword] = useState("");
+
+  // 관리자 인증 
+  const [adminSession, setAdminSession] = useState(null);
+  const [adminChecking, setAdminChecking] = useState(false);
+  const [adminError, setAdminError] = useState("");
+  const handleAdminExpired = useCallback(() => {
+    setAdminSession(null);
+    setPage("admin-login");
+  }, []);
+  const enterAdmin = async () => {
+    setPage("admin-login"); setAdminChecking(true); setAdminError("");
+    try { setAdminSession(await adminRequest("session")); setPage("admin"); }
+    catch { setAdminSession(null); }
+    finally { setAdminChecking(false); }
+  };
+  useEffect(() => {
+    if (page !== "admin" || !adminSession) return;
+    const expire = () => { setAdminSession(null); setPage("admin-login"); };
+    const verify = () => adminRequest("session").catch(expire);
+    const timeout = window.setTimeout(expire, Math.max(0, adminSession.expiresAt - Date.now()));
+    const interval = window.setInterval(verify, 30000);
+    window.addEventListener("focus", verify);
+    return () => { window.clearTimeout(timeout); window.clearInterval(interval); window.removeEventListener("focus", verify); };
+  }, [page, adminSession]);
+  const logoutAdmin = async () => {
+    setAdminChecking(true); setAdminError("");
+    try {
+      await adminRequest("logout", { method: "POST", body: "{}" });
+      setAdminSession(null); setPage("list");
+    } catch (error) {
+      if (error.status === 401) { setAdminSession(null); setPage("list"); }
+      else setAdminError("로그아웃하지 못했습니다. 다시 시도해 주세요.");
+    } finally { setAdminChecking(false); }
+  };
 
   // 서버 오류 메시지 읽기
   const getErrorMessage = async (response, fallback) => {
@@ -390,6 +428,15 @@ function App() {
           onSave={handleSave}
         />
       )}
+      
+      {page === "admin-login" && (adminChecking ? <p role="status">관리자 세션을 확인하는 중입니다...</p> : (
+        <AdminLogin onSuccess={(session) => { setAdminSession(session); setPage("admin"); }} onBack={() => setPage("list")} />
+      ))}
+      {page === "admin" && adminSession && <>
+        {adminError && <p role="alert">{adminError}</p>}
+        <AdminDashboard onBack={() => setPage("list")} onLogout={logoutAdmin} loggingOut={adminChecking} onSessionExpired={handleAdminExpired} />
+      </>}
+      {page !== "admin" && page !== "admin-login" && <AdminButton onClick={enterAdmin} />}
     </MainLayout>
   );
 }
