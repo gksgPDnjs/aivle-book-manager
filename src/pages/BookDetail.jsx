@@ -12,6 +12,10 @@ function BookDetail({ book, onBack, onEdit, onDelete }) {
     return <p>도서 정보가 없습니다.</p>;
   }
 
+  // 도서 정보에 저장된 최종 수정일을 한국어 날짜로 표시
+  const updatedDate = book.updatedAt ? new Date(book.updatedAt) : null;
+  const hasUpdatedDate = updatedDate && !Number.isNaN(updatedDate.getTime());
+
   // 수정 또는 삭제 버튼 클릭
   const handleAction = (selectedAction) => {
     setPassword("");
@@ -77,6 +81,22 @@ function BookDetail({ book, onBack, onEdit, onDelete }) {
 
         {/* 도서 정보 */}
         <div className="detail-info">
+          {/* 도서 상세 상단 오른쪽: 최종 수정일 */}
+          {hasUpdatedDate && (
+            <time
+              dateTime={book.updatedAt}
+              style={{
+                float: "right",
+                margin: "20px 0 12px 20px",
+                color: "#64748b",
+                fontSize: "14px",
+                whiteSpace: "nowrap",
+              }}
+            >
+              수정일: {updatedDate.toLocaleDateString("ko-KR")}
+            </time>
+          )}
+
           <h2>{book.title}</h2>
 
           <p>
