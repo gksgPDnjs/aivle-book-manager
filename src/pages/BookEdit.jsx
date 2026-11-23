@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Button from "../components/common/Button";
 import AICoverGenerator from "../components/cover/AICoverGenerator";
 
@@ -9,6 +9,14 @@ function BookEdit({ book, onBack, onSave }) {
   const [content, setContent] = useState(book?.content || "");
   const [saving, setSaving] = useState(false);
   const [newCoverImageUrl, setNewCoverImageUrl] = useState(null);
+
+  // 수정할 도서가 변경되면 입력값 초기화
+  useEffect(() => {
+    setTitle(book?.title || "");
+    setAuthor(book?.author || "");
+    setContent(book?.content || "");
+    setNewCoverImageUrl(null);
+  }, [book?.id]);
 
   if (!book) {
     return <p>수정할 도서 정보가 없습니다.</p>;
@@ -21,6 +29,7 @@ function BookEdit({ book, onBack, onSave }) {
     }
 
     setSaving(true);
+
     try {
       await onSave({
         ...book,
@@ -75,6 +84,7 @@ function BookEdit({ book, onBack, onSave }) {
           <p className="section-description">
             새로운 표지를 선택하지 않으면 기존 표지가 유지됩니다.
           </p>
+
           <AICoverGenerator
             book={{ title, author, content }}
             onSelect={(image) => setNewCoverImageUrl(image || null)}
@@ -125,7 +135,11 @@ function BookEdit({ book, onBack, onSave }) {
 
         {/* 하단 버튼 */}
         <div className="book-create-actions">
-          <Button variant="secondary" onClick={onBack}>
+          <Button
+            variant="secondary"
+            onClick={onBack}
+            disabled={saving}
+          >
             취소
           </Button>
 

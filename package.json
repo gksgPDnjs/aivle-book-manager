@@ -10,6 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
     "express": "^4.22.3",
     "json-server": "^0.17.4",
     "react": "^19.3.1",
