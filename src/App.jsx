@@ -14,9 +14,17 @@ function App() {
   const [page, setPage] = useState("list");
   const [books, setBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState(null);
+  // M3: 도서 목록 조회 상태
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  // M3: 도서 상세 조회 상태
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailError, setDetailError] = useState("");
 
   useEffect(() => {
     const fetchBooks = async () => {
+      setLoading(true);
+      setError("");
       try {
         const response = await fetch(API_URL);
 
@@ -28,6 +36,9 @@ function App() {
         setBooks(data);
       } catch (error) {
         console.error("도서 목록 조회 오류:", error);
+        setError("도서 목록을 불러오지 못했습니다. 서버 연결을 확인해 주세요.");
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -35,6 +46,10 @@ function App() {
   }, []);
 
   const handleBookClick = async (book) => {
+    setSelectedBook(null);
+    setDetailError("");
+    setDetailLoading(true);
+    setPage("detail");
     try {
       const response = await fetch(`${API_URL}/${book.id}`);
       if (!response.ok) throw new Error("도서 상세 조회 실패");
@@ -42,8 +57,10 @@ function App() {
       setSelectedBook(data);
       setPage("detail");
     } catch (error) {
-      console.error(error);
-      alert("도서 상세 정보를 불러오지 못했습니다.");
+      console.error("도서 상세 조회 오류:", error);
+      setDetailError("도서 상세 정보를 불러오지 못했습니다.");
+    } finally {
+      setDetailLoading(false);
     }
   };
 
@@ -140,15 +157,23 @@ function App() {
             </Button>
           </div>
 
-          <div className="book-grid">
-            {books.map((book) => (
-              <BookCard
-                key={book.id}
-                book={book}
-                onClick={() => handleBookClick(book)}
-              />
-            ))}
-          </div>
+          {loading ? (
+            <p role="status">도서 목록을 불러오는 중입니다...</p>
+          ) : error ? (
+            <p role="alert">{error}</p>
+          ) : books.length === 0 ? (
+            <p>등록된 도서가 없습니다.</p>
+          ) : (
+            <div className="book-grid">
+              {books.map((book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  onClick={() => handleBookClick(book)}
+                />
+              ))}
+            </div>
+          )}
         </>
       )}
 
@@ -157,12 +182,21 @@ function App() {
       )}
 
       {page === "detail" && (
-        <BookDetail
-          book={selectedBook}
-          onBack={() => setPage("list")}
-          onEdit={handleEdit}
-          onDelete={handleDelete}
-        />
+        detailLoading ? (
+          <p role="status">도서 상세 정보를 불러오는 중입니다...</p>
+        ) : detailError ? (
+          <div>
+            <p role="alert">{detailError}</p>
+            <Button onClick={() => setPage("list")}>목록으로</Button>
+          </div>
+        ) : (
+          <BookDetail
+            book={selectedBook}
+            onBack={() => setPage("list")}
+            onEdit={handleEdit}
+            onDelete={handleDelete}
+          />
+        )
       )}
 
       {page === "edit" && (
