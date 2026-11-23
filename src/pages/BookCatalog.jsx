@@ -2,6 +2,7 @@
 import { useState } from "react";
 import BookCard from "../components/common/BookCard";
 import BookCover from "../components/common/BookCover";
+import { GENRES } from "../genres";
 
 const dateFormat = new Intl.DateTimeFormat("ko-KR", {
   year: "numeric",
@@ -20,6 +21,7 @@ function BookCatalog({
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState("전체");
   const [sort, setSort] = useState("latest");
+  const [genreFilter, setGenreFilter] = useState("all");
   const [previewId, setPreviewId] = useState(null);
 
   const withCoverCount = books.filter(
@@ -58,7 +60,8 @@ function BookCatalog({
             .includes(term)
       );
 
-      return matchesFilter && matchesSearch;
+      const matchesGenre = genreFilter === "all" || book.genre === genreFilter;
+      return matchesFilter && matchesSearch && matchesGenre;
     })
     .sort((a, b) => {
       if (sort === "title") {
@@ -130,6 +133,17 @@ function BookCatalog({
             </label>
 
             <select
+              aria-label="도서 분야 필터"
+              value={genreFilter}
+              onChange={(e) => setGenreFilter(e.target.value)}
+            >
+              <option value="all">전체 분야</option>
+              {GENRES.map((genre) => (
+                <option key={genre} value={genre}>{genre}</option>
+              ))}
+            </select>
+
+            <select
               aria-label="도서 정렬"
               value={sort}
               onChange={(e) => setSort(e.target.value)}
@@ -145,6 +159,7 @@ function BookCatalog({
                 <tr>
                   <th scope="col">도서명</th>
                   <th scope="col">저자</th>
+                  <th scope="col">분야</th>
                   <th scope="col">등록일</th>
                   <th scope="col">즐겨찾기</th>
                 </tr>
@@ -178,6 +193,12 @@ function BookCatalog({
                       </td>
 
                       <td>{book.author || "—"}</td>
+
+                      <td>
+                        <span className={`genre-badge${book.genre ? "" : " genre-badge-empty"}`}>
+                          {book.genre || "미분류"}
+                        </span>
+                      </td>
 
                       <td>
                         {Number.isFinite(created)

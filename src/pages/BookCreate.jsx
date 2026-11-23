@@ -2,12 +2,16 @@
 import { useState } from "react";
 import Button from "../components/common/Button";
 import AICoverGenerator from "../components/cover/AICoverGenerator";
+import { GENRES } from "../genres";
 
 function BookCreate({ onCreate }) {
   const [title, setTitle] = useState("");
   const [author, setAuthor] = useState("");
   const [content, setContent] = useState("");
   const [coverImageUrl, setCoverImageUrl] = useState("");
+  const [genre, setGenre] = useState("");
+  // 기존 AI 표지 입력창의 API Key를 장르 분류 요청에도 공유 (DB 저장하지 않음)
+  const [genreApiKey, setGenreApiKey] = useState("");
 
   // 도서 비밀번호
   const [password, setPassword] = useState("");
@@ -20,11 +24,13 @@ function BookCreate({ onCreate }) {
     setAuthor("");
     setContent("");
     setCoverImageUrl("");
+    setGenre("");
     setPassword("");
     setConfirmPassword("");
   };
 
   const handleCreate = async () => {
+    if (saving) return;
     if (!title.trim() || !author.trim() || !content.trim()) {
       alert("제목, 저자, 내용을 모두 입력해 주세요.");
       return;
@@ -40,6 +46,12 @@ function BookCreate({ onCreate }) {
       return;
     }
 
+    // 입력된 API Key는 AI 표지 생성 및 장르 자동 분류에 공통으로 사용합니다.
+    // 정확히 17개 중 하나를 입력하면 분류 API는 호출하지 않습니다.
+    if (!GENRES.includes(genre.trim()) && !genreApiKey.trim()) {
+      alert("AI 분야 분류를 위해 왼쪽 OpenAI API Key를 입력해 주세요.");
+      return;
+    }
     setSaving(true);
 
     try {
@@ -48,7 +60,9 @@ function BookCreate({ onCreate }) {
         author: author.trim(),
         content: content.trim(),
         coverImageUrl,
+        genre: genre.trim(),
         password,
+        genreApiKey: genreApiKey.trim(),
       });
 
       handleReset();
@@ -77,6 +91,8 @@ function BookCreate({ onCreate }) {
           <AICoverGenerator
             book={{ title, author, content }}
             onSelect={setCoverImageUrl}
+            apiKey={genreApiKey}
+            onApiKeyChange={setGenreApiKey}
           />
         </section>
 
@@ -118,6 +134,23 @@ function BookCreate({ onCreate }) {
               value={content}
               onChange={(e) => setContent(e.target.value)}
             />
+          </div>
+
+          {/* 신규: 도서 분야 (비워두면 서버 AI가 자동 분류) */}
+          <div className="form-group">
+            <label htmlFor="create-genre">도서 분야</label>
+            <input
+              id="create-genre"
+              type="text"
+              placeholder="미입력 시 내용 기반으로 자동 분류 (예: 소설)"
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+              maxLength={50}
+              disabled={saving}
+            />
+            <p className="section-description">
+              분야 미입력 또는 지정 외 분야 입력 시 왼쪽 OpenAI API Key를 입력해야 AI가 자동 분류합니다.
+            </p>
           </div>
 
           {/* 도서 비밀번호 입력 */}

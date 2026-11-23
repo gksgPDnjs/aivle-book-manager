@@ -164,6 +164,7 @@
   .preview-copy { padding: 16px; }
   .preview-art .jacket-title { font-size: 16px; }
 }
+<<<<<<< HEAD
 .admin-dashboard { display: grid; gap: 24px; }
 .admin-header, .admin-actions, .admin-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .admin-header { justify-content: space-between; }
@@ -180,3 +181,35 @@
 .admin-recent { width: 100%; border-collapse: collapse; margin-top: 16px; }
 .admin-recent :is(th, td) { padding: 12px; text-align: left; border-bottom: 1px solid #dce2eb; overflow-wrap: anywhere; }
 .admin-note { color: #596370; font-size: 14px; line-height: 1.6; }
+=======
+
+/* 장르 필터와 정렬을 함께 배치할 때 좁은 화면에서도 줄바꿈 */
+.catalog-tools { flex-wrap: wrap; }
+.catalog-tools select { max-width: 100%; }
+@media (max-width: 520px) {
+  .catalog-tools .search-field { width: 100%; }
+  .catalog-tools select { flex: 1; min-width: 0; }
+}
+
+/* 도서 목록에서 분야를 바로 구분할 수 있도록 표시 */
+.catalog-table :is(th, td):first-child { width: 38%; }
+.genre-badge {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #eaf0ff;
+  color: #173e91;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.genre-badge-empty {
+  background: #eef0f3;
+  color: #6b7280;
+}
+@media (max-width: 520px) {
+  .catalog-table :is(th, td):first-child { width: 34%; }
+  .genre-badge { padding: 4px 6px; font-size: 11px; white-space: normal; }
+}
+>>>>>>> origin/feature/ai-cover

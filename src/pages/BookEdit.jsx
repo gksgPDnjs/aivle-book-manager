@@ -2,11 +2,13 @@
 import { useState, useEffect } from "react";
 import Button from "../components/common/Button";
 import AICoverGenerator from "../components/cover/AICoverGenerator";
+import { GENRES } from "../genres";
 
 function BookEdit({ book, onBack, onSave }) {
   const [title, setTitle] = useState(book?.title || "");
   const [author, setAuthor] = useState(book?.author || "");
   const [content, setContent] = useState(book?.content || "");
+  const [genre, setGenre] = useState(book?.genre || "");
   const [saving, setSaving] = useState(false);
   const [newCoverImageUrl, setNewCoverImageUrl] = useState(null);
 
@@ -15,6 +17,7 @@ function BookEdit({ book, onBack, onSave }) {
     setTitle(book?.title || "");
     setAuthor(book?.author || "");
     setContent(book?.content || "");
+    setGenre(book?.genre || "");
     setNewCoverImageUrl(null);
   }, [book?.id]);
 
@@ -28,6 +31,11 @@ function BookEdit({ book, onBack, onSave }) {
       return;
     }
 
+    if (!GENRES.includes(genre)) {
+      alert("도서 분야를 선택해 주세요.");
+      return;
+    }
+
     setSaving(true);
 
     try {
@@ -36,6 +44,7 @@ function BookEdit({ book, onBack, onSave }) {
         title: title.trim(),
         author: author.trim(),
         content: content.trim(),
+        genre,
         coverImageUrl: newCoverImageUrl ?? book.coverImageUrl ?? "",
       });
     } catch (error) {
@@ -130,6 +139,26 @@ function BookEdit({ book, onBack, onSave }) {
               value={content}
               onChange={(e) => setContent(e.target.value)}
             />
+          </div>
+
+          {/* 도서 분야 수정 */}
+          <div className="form-group">
+            <label htmlFor="edit-genre">도서 분야</label>
+            <select
+              id="edit-genre"
+              value={genre}
+              onChange={(e) => setGenre(e.target.value)}
+              disabled={saving}
+              required
+            >
+              <option value="" disabled>도서 분야를 선택해 주세요</option>
+              {GENRES.map((item) => (
+                <option key={item} value={item}>{item}</option>
+              ))}
+            </select>
+            <p className="section-description">
+              등록된 도서 분야를 변경할 수 있습니다.
+            </p>
           </div>
         </section>
 

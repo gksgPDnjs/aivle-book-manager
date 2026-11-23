@@ -6,6 +6,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const crypto = require("node:crypto");
 const adminAuth = require("./admin-auth.cjs");
+const { GENRES, classifyGenre } = require("./genreClassifier.cjs");
 
 const server = jsonServer.create();
 const router = jsonServer.router("db.json");
@@ -63,8 +64,15 @@ const sanitizeBook = (book) => {
 
 // Render terminates TLS at its reverse proxy. Do not trust arbitrary proxy chains.
 server.set("trust proxy", process.env.NODE_ENV === "production" ? 1 : false);
+
 // Mount before JSON Server's permissive CORS, logger and large JSON parser.
-server.use("/admin", adminAuth({ getBooks: () => router.db.get("books").value() || [] }));
+server.use(
+  "/admin",
+  adminAuth({
+    getBooks: () => router.db.get("books").value() || [],
+  })
+);
+
 server.use(middlewares);
 server.use(express.json({ limit: "20mb" }));
 
@@ -82,7 +90,14 @@ router.render = (req, res) => {
 // 도서 등록 시 비밀번호 해시 저장
 server.post("/books", async (req, res, next) => {
   try {
-    const { password, passwordHash, id, ...bookData } = req.body;
+    // API Key는 분류 호출에만 사용하고 저장 데이터에서 반드시 제외
+    const {
+      password,
+      passwordHash,
+      id,
+      genreApiKey,
+      ...bookData
+    } = req.body;
 
     if (typeof password !== "string" || password.length < 8) {
       return res.status(400).json({
@@ -90,13 +105,41 @@ server.post("/books", async (req, res, next) => {
       });
     }
 
+    if (
+      typeof bookData.title !== "string" ||
+      !bookData.title.trim() ||
+      typeof bookData.author !== "string" ||
+      !bookData.author.trim() ||
+      typeof bookData.content !== "string" ||
+      !bookData.content.trim()
+    ) {
+      return res.status(400).json({
+        message: "제목, 저자, 내용을 입력해 주세요.",
+      });
+    }
+
+    const genre = await classifyGenre({
+      title: bookData.title,
+      author: bookData.author,
+      content: bookData.content,
+      genre: bookData.genre,
+      apiKey: genreApiKey,
+    });
+
     req.body = {
       ...bookData,
+      genre,
       passwordHash: await bcrypt.hash(password, 12),
     };
 
     next();
   } catch (error) {
+    if (error.status) {
+      return res.status(error.status).json({
+        message: error.message,
+      });
+    }
+
     next(error);
   }
 });
@@ -126,6 +169,7 @@ server.post("/books/:id/verify", async (req, res) => {
     return res.json({ verified: true });
   } catch (error) {
     console.error("비밀번호 인증 오류:", error);
+
     return res.status(500).json({
       message: "비밀번호 확인 중 오류가 발생했습니다.",
     });
@@ -144,7 +188,9 @@ server.patch("/books/:id/favorite", (req, res) => {
 
   const updatedBook = router.db
     .get("books")
-    .find((item) => String(item.id) === String(req.params.id))
+    .find(
+      (item) => String(item.id) === String(req.params.id)
+    )
     .assign({
       isFavorite: !Boolean(book.isFavorite),
     })
@@ -187,12 +233,22 @@ server.use("/books/:id", async (req, res, next) => {
         ...safeBody
       } = req.body;
 
+      if (
+        Object.prototype.hasOwnProperty.call(safeBody, "genre") &&
+        !GENRES.includes(safeBody.genre)
+      ) {
+        return res.status(400).json({
+          message: "허용되지 않은 도서 분야입니다.",
+        });
+      }
+
       req.body = safeBody;
     }
 
     next();
   } catch (error) {
     console.error("도서 권한 검사 오류:", error);
+
     return res.status(500).json({
       message: "도서 권한 검사 중 오류가 발생했습니다.",
     });
