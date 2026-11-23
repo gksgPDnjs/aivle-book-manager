@@ -2,269 +2,284 @@
 
 **KT AIVLE School | AI 트랙 미니프로젝트 4차**
 
-React와 json-server를 활용하여 도서 정보를 관리하고, OpenAI GPT Image API를 통해 도서 내용에 어울리는 표지 이미지를 생성하는 웹 애플리케이션입니다.
+React와 json-server를 활용하여 도서를 등록·조회·수정·삭제하고, OpenAI GPT Image API로 도서에 어울리는 AI 표지를 생성하는 웹 애플리케이션입니다. 현재 버전에는 **도서별 비밀번호 인증**, **관리자 마스터 비밀번호**, **검색·필터·정렬·즐겨찾기** 기능도 추가되어 있습니다.
 
 ## 1. 프로젝트 개요
 
 | 항목 | 내용 |
 |---|---|
 | 프로젝트명 | AI 표지 생성을 지원하는 도서관리시스템 |
-| 프로젝트 유형 | Frontend 웹 애플리케이션 |
+| 서비스명 | 작가의 산책 |
+| 프로젝트 유형 | React 기반 웹 애플리케이션 + json-server REST API |
 | 개발 방식 | 조별 협업 |
 | 프로젝트 기간 | 3일 |
-| 주요 기능 | 도서 CRUD 및 AI 표지 이미지 생성 |
-| 데이터 관리 | json-server |
-| 협업 도구 | GitHub |
+| 주요 기능 | 도서 CRUD, AI 표지 생성·저장, 도서별 비밀번호 인증, 검색·필터·정렬·즐겨찾기 |
+| 데이터 관리 | `json-server` + `db.json` |
+| 협업 도구 | Git, GitHub |
 
 ### 프로젝트 목표
 
-- 도서 목록 및 상세 정보를 조회할 수 있는 웹 애플리케이션 구현
-- 도서 등록, 수정, 삭제 기능 구현
-- OpenAI API를 활용한 도서 표지 이미지 생성
-- 생성한 이미지의 저장 및 화면 반영
-- React 컴포넌트 기반의 UI 구성
-- GitHub를 활용한 팀 협업
+- 등록된 도서를 목록·상세 화면에서 조회하고 등록·수정·삭제
+- 도서 제목·저자·내용으로 AI 표지 3장을 생성하고 원하는 이미지 선택
+- 선택한 AI 이미지를 도서 정보에 저장하고 수정 화면에서 재생성·교체
+- 도서 등록 시 비밀번호를 설정하고, 수정·삭제 전에 서버에서 비밀번호 확인
+- 제목·저자 검색, 표지 유무·즐겨찾기 필터, 정렬 제공
+- 로딩·오류·빈 목록 상태를 사용자에게 안내
 
 ## 2. 기술 스택
 
-| 구분 | 기술 |
-|---|---|
-| Frontend | React 19, Vite |
-| Language | JavaScript, HTML, CSS |
-| 상태 관리 | React useState, useEffect |
-| API 통신 | fetch |
-| 데이터 서버 | json-server |
-| AI 이미지 생성 | OpenAI GPT Image API |
-| 협업 | Git, GitHub |
-
-별도의 백엔드 서버 대신 json-server를 사용하여 REST API 환경을 구성합니다.
+| 구분 | 기술 | 용도 |
+|---|---|---|
+| Frontend | React, Vite | 화면 구성·개발 서버 |
+| Language | JavaScript, HTML, CSS | UI 및 로직 |
+| 상태 관리 | React `useState`, `useEffect` | 입력값·조회·로딩·오류 관리 |
+| API 통신 | `fetch` | REST API 호출 |
+| 데이터 서버 | `json-server@0.17.4`, `express@4` | `db.json` CRUD 및 미들웨어 |
+| 비밀번호 | `bcryptjs` | 도서 비밀번호 해시 생성·검증 |
+| 환경변수 | `dotenv` | `.env`의 `MASTER_PASSWORD` 로드 |
+| AI 이미지 생성 | OpenAI GPT Image API | 도서 표지 3장 생성 |
+| 협업 | Git, GitHub | 브랜치 기반 공동 개발 |
 
 ## 3. 서비스 구성도
 
-### 도서 CRUD 처리
+### 3.1 도서 조회·등록·수정·삭제
 
 ```text
-[React 웹 애플리케이션]
-          |
-          | fetch
-          | GET / POST / PATCH / DELETE
-          v
-[json-server : localhost:3000]
-          |
-          v
-       [db.json]
+[React : localhost:5173]
+       │
+       │ fetch (GET / POST / PATCH / DELETE)
+       ▼
+[server.cjs : localhost:3000]
+       │ json-server / express
+       │ ├─ 도서별 비밀번호 확인 (bcryptjs)
+       │ ├─ MASTER_PASSWORD 확인 (.env / dotenv)
+       │ └─ 요청 JSON 크기 최대 20MB
+       ▼
+     [db.json]
 ```
 
-### AI 도서 표지 생성
+### 3.2 AI 표지 이미지 생성·저장
 
 ```text
-[React 웹 애플리케이션]
-          |
-          | 도서 제목 및 내용으로 Prompt 생성
-          v
-    [OpenAI API]
-          |
-          | 이미지 생성 응답 (b64_json)
-          v
-  [React에서 Data URL 변환]
-          |
-          | PATCH /books/:id
-          v
-     [json-server]
-          |
-          v
-[db.json의 coverImageUrl 저장]
+[React: 도서 제목·저자·내용]
+       │ 이미지 생성 요청
+       ▼
+[OpenAI Images API]
+       │ b64_json (이미지 3장)
+       ▼
+[Data URL 변환 → 사용자가 표지 1장 선택]
+       │
+       ├─ 도서 등록: POST /books (coverImageUrl 포함)
+       └─ 도서 수정: PATCH /books/:id (비밀번호 인증 후)
+       ▼
+[db.json의 coverImageUrl]
 ```
 
-## 4. 주요 기능
+## 4. 구현 기능 및 현황
 
-### 필수 기능
+아래의 **구현**은 업로드된 소스코드 기준이며, 모든 환경에서의 통합 테스트 완료를 뜻하지는 않습니다.
 
-| 기능 | 설명 | 진행 상태 |
+| 기능 | 구현 내용 | 현황 |
 |---|---|---|
-| 도서 목록 조회 | 등록된 도서 목록 확인 | 구현 예정 |
-| 도서 상세 조회 | 선택한 도서의 상세 정보 확인 | 구현 예정 |
-| 도서 등록 | 새로운 도서 정보 입력 및 저장 | 구현 예정 |
-| 도서 수정 | 기존 도서 정보 수정 | 구현 예정 |
-| 도서 삭제 | 선택한 도서 삭제 | 구현 예정 |
-| AI 표지 생성 | 도서 내용 기반 AI 표지 생성 | 구현 예정 |
-| 표지 저장 | 생성된 이미지를 도서 정보에 저장 | 구현 예정 |
+| 도서 목록 조회 | `GET /books`, 전체 도서 목록 표시 | 구현 |
+| 도서 상세 조회 | `GET /books/:id`, 선택한 도서 상세 정보 표시 | 구현 |
+| 도서 등록 | 제목·저자·내용·표지·비밀번호 입력 후 `POST` | 구현 |
+| 도서 수정 | 도서 비밀번호 확인 후 `PATCH`, 표지 재생성·변경 가능 | 구현 |
+| 도서 삭제 | 비밀번호 입력과 삭제 확인 후 `DELETE` | 구현 |
+| AI 표지 생성 | GPT Image 모델·품질 선택, 표지 이미지 3장 생성 | 구현 |
+| AI 표지 선택·저장 | 생성 이미지 선택 후 Data URL을 `coverImageUrl`에 저장 | 구현 |
+| 목록 검색 | 제목 또는 저자 검색 | 구현 |
+| 목록 필터 | 전체 / 표지 있음 / 표지 없음 / 즐겨찾기 | 구현 |
+| 목록 정렬 | 최근 등록순 / 제목순 | 구현 |
+| 즐겨찾기 | 별표 버튼으로 등록·해제, 서버에 반영 | 구현 |
+| 조회 상태 안내 | 로딩·오류·빈 목록·조건에 맞는 결과 없음 표시, 재시도 | 구현 |
+| 비밀번호 보호 | 도서별 8자 이상 비밀번호, bcrypt 해시 저장, 수정·삭제 서버 검증 | 구현 |
+| 관리자 비밀번호 | `.env`의 11자 이상 `MASTER_PASSWORD`로 도서 관리 가능 | 구현 |
 
-### 추가 기능 제안
+### 향후 개선 제안 (현재 구현으로 간주하지 않음)
 
-1. **AI 이미지 생성 이력**
-   - 이미지 재생성 시 기존 이미지를 삭제하지 않고 생성 이력 보관
-   - 사용자가 기존 생성 이미지 중 하나를 선택할 수 있도록 구성
-
-2. **표지 이미지 선택**
-   - 처음 이미지 생성 시 3장의 이미지를 생성
-   - 사용자가 원하는 표지 이미지를 선택하여 적용
+- 이전에 생성했던 **모든** AI 이미지의 영구적인 생성 이력 저장 및 재선택
+- 브라우저에서 직접 사용하는 OpenAI API Key의 서버 측 보호 방식 개선
+- 운영 환경 수준의 인증 시도 제한, 동시 수정 처리 및 보안 검증 강화
 
 ## 5. 프로젝트 실행 방법
 
 ### 5.1 개발 환경
 
-- Node.js
-- npm
+- Node.js / npm
 - VS Code
 - Git
+- GitHub 저장소 접근 권한 (Private 저장소)
 
 ### 5.2 프로젝트 다운로드
 
-```bash
+```cmd
 git clone https://github.com/gksgPDnjs/aivle-book-manager.git
 cd aivle-book-manager
 ```
 
-※ Private 저장소이므로 GitHub 접근 권한이 필요합니다.
-
 ### 5.3 패키지 설치
 
-프로젝트에 필요한 패키지를 설치합니다.
+프로젝트 루트(`package.json`이 있는 위치)에서 실행합니다.
 
-```bash
+```cmd
 npm install
 ```
 
-본 프로젝트는 다음 패키지를 사용합니다.
+기존 서버 구성에 사용한 패키지:
 
-```bash
-npm install json-server@0.17.4 express@4
+```cmd
+npm.cmd install json-server@0.17.4 express@4
 ```
 
-- `json-server@0.17.4`: 도서 데이터 관리 및 REST API 제공
-- `express@4`: AI 표지 이미지 저장을 위한 요청 데이터 크기 제한 설정
+**도서 비밀번호 인증 및 환경변수 처리에 추가로 필요한 패키지:**
 
-필요한 패키지는 `package.json`에 등록되어 있으므로 `npm install` 명령어로 함께 설치됩니다.
+```cmd
+npm.cmd install bcryptjs dotenv
+```
 
-### 5.4 json-server 실행
+| 패키지 | 용도 |
+|---|---|
+| `json-server@0.17.4` | REST API 및 `db.json` 저장 |
+| `express@4` | 20MB 크기의 JSON 요청 처리 |
+| `bcryptjs` | 비밀번호 해시 생성·비교 |
+| `dotenv` | `.env` 환경변수 읽기 |
 
-본 프로젝트는 AI 이미지의 Base64 데이터를 저장하기 위해 기존 json-server의 요청 크기 제한을 확장한 `server.cjs` 파일을 사용합니다.
+`npm.cmd`는 Windows PowerShell에서 `npm.ps1` 실행 정책 오류를 피할 때 사용하는 명령입니다. CMD에서는 `npm install ...`도 가능합니다. 위 패키지가 **이미 `package.json`과 `package-lock.json`에 반영되어 GitHub에 커밋된 경우**, 다른 팀원은 `npm install`만 실행하면 됩니다. 처음 의존성을 추가했다면 두 파일도 함께 커밋해야 합니다.
 
-기존 json-server 실행 명령어 대신 아래 명령어를 실행합니다.
+### 5.4 관리자 마스터 비밀번호 설정 (`.env`)
 
-**터미널 1**
+`server.cjs`는 시작할 때 프로젝트 루트의 `.env`에서 `MASTER_PASSWORD`를 읽습니다. **설정값이 없거나 11자 미만이면 서버가 실행되지 않습니다.**
 
-```bash
+`package.json`, `db.json`, `server.cjs`와 같은 위치에 `.env` 파일을 생성하고 아래 형식으로 입력합니다.
+
+```dotenv
+MASTER_PASSWORD=본인이_정한_11자_이상의_비밀번호
+```
+
+- 위 값은 **형식 예시**이며, 실제로는 본인만 아는 충분히 긴 비밀번호를 사용하세요.
+- `.env`를 GitHub에 올리지 마세요. `.gitignore`에 `.env`가 포함되어 있는지 확인해야 합니다.
+- 팀원마다 로컬 환경에 별도로 `.env`를 생성해야 합니다.
+- 현재 마스터 비밀번호는 모든 도서의 수정·삭제 검증에서 사용할 수 있습니다.
+
+### 5.5 데이터 서버 실행 (터미널 1)
+
+```cmd
 node server.cjs
 ```
 
-- 서버 주소: http://localhost:3000
-- 도서 데이터 API: http://localhost:3000/books
-- 데이터 저장 파일: `db.json`
-- 요청 데이터 크기 제한: 20MB
+- 서버: <http://localhost:3000>
+- 도서 목록 API: <http://localhost:3000/books>
+- 저장 파일: `db.json`
+- 요청 JSON 제한: **20MB** (AI 이미지 Data URL 저장 지원)
 
-※ `server.cjs`에서 Express의 JSON 요청 크기 제한을 설정하였으며, 기존 `json-server --watch db.json --port 3000` 명령어로 실행하면 해당 설정이 적용되지 않습니다.
+**주의:** `json-server --watch db.json --port 3000`으로 실행하면 `server.cjs`의 20MB 제한 설정, 비밀번호 인증, 즐겨찾기 전용 API, `.env` 마스터 비밀번호 검증이 적용되지 않습니다. **반드시 `node server.cjs`로 실행하세요.**
 
-### 5.5 React 개발 서버 실행
+### 5.6 React 개발 서버 실행 (터미널 2)
 
-별도의 터미널에서 React 개발 서버를 실행합니다.
-
-**터미널 2**
-
-```bash
+```cmd
 npm run dev
 ```
 
-웹페이지 주소: http://localhost:5173
+웹페이지: <http://localhost:5173>
 
-※ React와 json-server는 각각 별도의 터미널에서 실행해야 합니다.
+React와 데이터 서버는 **서로 다른 터미널 2개**에서 각각 실행합니다.
 
-## 6. 데이터 구조 설계
+## 6. 데이터 구조 (`db.json`)
 
-도서 데이터는 프로젝트 루트의 `db.json` 파일에서 관리합니다.
-
-### db.json 구조 예시
+도서 데이터는 프로젝트 루트의 `db.json`에 보관됩니다. 빈 데이터 구조는 다음과 같습니다.
 
 ```json
 {
-  "books": [
-    {
-      "id": 1,
-      "title": "별빛 아래의 서점",
-      "author": "홍길동",
-      "content": "작은 서점에서 벌어지는 이야기",
-      "coverImageUrl": "",
-      "createdAt": "2026-11-20T09:00:00.000Z",
-      "updatedAt": "2026-11-20T09:00:00.000Z"
-    }
-  ]
+  "books": []
 }
 ```
 
-### 데이터 필드 정의
+### 도서 필드
 
-| 필드명 | 타입 | 설명 |
+| 필드 | 타입 | 설명 |
 |---|---|---|
-| id | Number | 도서 고유 식별자 |
-| title | String | 도서 제목 |
-| author | String | 저자 |
-| content | String | 도서 내용 |
-| coverImageUrl | String | AI 생성 표지 이미지 Data URL |
-| createdAt | String | 도서 등록 일시 |
-| updatedAt | String | 도서 수정 일시 |
+| `id` | String | 도서 고유 ID (서버가 생성) |
+| `title` | String | 도서 제목 |
+| `author` | String | 저자 |
+| `content` | String | 도서 내용 |
+| `coverImageUrl` | String | AI 표지 이미지 Data URL, 없으면 빈 문자열 |
+| `isFavorite` | Boolean | 즐겨찾기 여부 (`true` / `false`) |
+| `createdAt` | String | 등록 시각 (ISO 문자열) |
+| `updatedAt` | String | 수정 시각 (ISO 문자열) |
+| `passwordHash` | String | 신규 등록 시 서버가 생성하는 bcrypt 해시 (저장용, GET 응답에서 제외) |
 
-- `id`는 도서를 구분하기 위한 고유 값입니다.
-- `coverImageUrl`은 최초 등록 시 빈 문자열로 설정할 수 있습니다.
-- `createdAt`, `updatedAt`은 날짜 및 시간 문자열로 관리합니다.
-- 도서 표지 생성 후 `coverImageUrl` 필드를 갱신합니다.
+**비밀번호 처리 방식**
 
-## 7. CRUD API 설계
+- 등록 화면에서 **8자 이상**의 도서 비밀번호와 확인값을 입력합니다.
+- `POST /books` 요청의 `password`는 서버에서 bcrypt 해시(`passwordHash`)로 변환됩니다.
+- 일반 조회 API 응답에서는 `password`와 `passwordHash`를 제외합니다.
+- 수정·삭제 시 서버가 비밀번호 또는 마스터 비밀번호를 검증합니다.
+- 업로드된 기존 `db.json`에는 비밀번호 해시가 없는 도서가 있습니다. 이런 도서는 서버 코드 기준으로 **마스터 비밀번호로만** 수정·삭제할 수 있습니다.
+
+## 7. API 명세
 
 **Base URL:** `http://localhost:3000`
 
-| 기능 | HTTP Method | Endpoint | 설명 |
+| 기능 | HTTP | Endpoint | 요청 또는 인증 |
 |---|---|---|---|
-| 도서 목록 조회 | GET | `/books` | 등록된 전체 도서 조회 |
-| 도서 상세 조회 | GET | `/books/:id` | 선택한 도서 상세 정보 조회 |
-| 도서 등록 | POST | `/books` | 새로운 도서 정보 등록 |
-| 도서 수정 | PATCH | `/books/:id` | 기존 도서 정보 수정 |
-| 도서 삭제 | DELETE | `/books/:id` | 선택한 도서 삭제 |
-| AI 표지 저장 | PATCH | `/books/:id` | 생성된 표지 이미지 저장 |
+| 도서 목록 | GET | `/books` | 전체 도서 조회 |
+| 도서 상세 | GET | `/books/:id` | ID로 조회 |
+| 도서 등록 | POST | `/books` | 본문에 도서 정보와 `password`(8자 이상) |
+| 도서 수정 전 인증 | POST | `/books/:id/verify` | 본문에 `{ "password": "..." }` |
+| 도서 수정 | PATCH | `/books/:id` | `X-Book-Password` 헤더 필요 |
+| 도서 삭제 | DELETE | `/books/:id` | `X-Book-Password` 헤더 필요 |
+| 즐겨찾기 전환 | PATCH | `/books/:id/favorite` | 서버에서 `isFavorite` 반전 |
+| AI 표지 저장 | PATCH | `/books/:id` | 수정 인증 후 `coverImageUrl` 업데이트 |
 
-### API 동작 방식
+### API 처리 원칙
 
-**GET — 도서 조회**
+- **GET**: 도서 조회 결과에서 비밀번호 관련 필드를 제거합니다.
+- **POST**: 비밀번호를 평문으로 DB에 저장하지 않고 bcrypt 해시로 변환합니다.
+- **PATCH/DELETE**: 도서 비밀번호 또는 관리자 마스터 비밀번호가 틀리면 서버가 요청을 거부합니다.
+- **PATCH `/books/:id/favorite`**: 별도 즐겨찾기 엔드포인트로 동작합니다. 현재 코드에서는 비밀번호 인증이 필요하지 않습니다.
+- **AI 표지**: 이미지 3개 중 1개를 선택한 후 등록 또는 수정 시 `coverImageUrl`로 저장합니다. 이미지를 재생성할 때 기존 생성 이력을 서버에 모두 저장하는 기능은 없습니다.
 
-json-server에서 도서 목록 또는 특정 도서 정보를 가져옵니다.
+## 8. UI 화면 및 컴포넌트 구성
 
-**POST — 도서 등록**
+| 화면/구성 | 역할 | 관련 파일 |
+|---|---|---|
+| 도서 목록 | 테이블, 검색·필터·정렬, 즐겨찾기, 미리보기 | `BookCatalog.jsx`, `BookCard.jsx`, `BookCover.jsx` |
+| 도서 상세 | 도서 정보, 수정·삭제 및 비밀번호 확인 | `BookDetail.jsx` |
+| 도서 등록 | 도서 입력, 비밀번호 설정·확인, AI 표지 선택 | `BookCreate.jsx` |
+| 도서 수정 | 기존 정보 변경, AI 표지 재생성·선택 | `BookEdit.jsx` |
+| AI 표지 생성 | 모델·품질 선택, 3장 생성, 결과/오류 표시 | `AICoverGenerator.jsx` |
+| 공통 레이아웃 | 헤더·내비게이션·작업 영역 | `Header.jsx`, `Sidebar.jsx`, `MainLayout.jsx` |
+| API 및 화면 전환 | React 상태, GET/POST/PATCH/DELETE 연결 | `App.jsx` |
 
-사용자가 입력한 도서 정보를 서버에 저장합니다.
+### 조회 상태 안내
 
-**PATCH — 도서 수정**
+- 목록 로딩: 불러오는 중 안내
+- 목록 오류: 실패 메시지 및 **다시 시도** 버튼
+- 빈 목록: 첫 도서 등록 유도
+- 검색·필터 결과 없음: 조건에 맞는 도서가 없다는 메시지
+- 상세 조회: 로딩·실패 안내
 
-기존 도서의 일부 정보를 변경합니다.
+## 9. 실행 및 검증 체크리스트
 
-**DELETE — 도서 삭제**
+- [V] `npm install` 및 필요 패키지 설치 확인
+- [V] `.env`에 `MASTER_PASSWORD` 설정 (Git에 업로드 금지)
+- [V] `node server.cjs` 실행 및 `GET /books` 확인
+- [V] `npm run dev` 실행 및 UI 접속
+- [V] 도서 등록 → 목록/상세 조회 정상 동작 확인
+- [V] 올바른 도서 비밀번호로 수정·삭제 확인
+- [V] 잘못된 비밀번호로 수정·삭제가 거부되는지 확인
+- [V] 관리자 마스터 비밀번호로 수정·삭제 확인
+- [V] 즐겨찾기·검색·필터·정렬 동작 확인
+- [V] AI 표지 생성·선택·등록·재생성·저장 확인
+- [V] 정상 도서 목록 조회 확인 (로컬 개발 서버)
+- [V] 목록 조회 중 로딩 안내 표시 확인 (네트워크 속도 제한 테스트)
+- [V] 서버 미연결 시 오류 안내 표시 확인
+- [V] `books: []`일 때 빈 목록 안내 표시 확인 (테스트 후 데이터 복구)
+- [V] 상세 조회의 로딩·실패 상태까지 최종 검증
+- [V] API 응답에 따른 재시도 동작 및 브라우저별 표시 검증
 
-선택한 도서 데이터를 삭제합니다.
-
-**PATCH — AI 표지 저장**
-
-OpenAI API를 통해 생성한 이미지를 Data URL로 변환한 뒤, 해당 도서의 `coverImageUrl` 필드를 업데이트합니다.
-
-## 8. UI 화면 구성
-
-| 화면 | 주요 내용 |
-|---|---|
-| 도서 목록 | 등록된 도서 목록 표시 |
-| 도서 상세 | 도서 제목, 저자, 내용, 표지, 등록일 및 수정일 |
-| 도서 등록 | 새로운 도서 정보 입력 |
-| 도서 수정 | 기존 정보 불러오기 및 수정 |
-| AI 표지 생성 영역 | 이미지 생성 옵션, 미리보기 및 저장 |
-
-### 컴포넌트 구성
-
-- 공통 헤더 및 레이아웃
-- 도서 목록 컴포넌트
-- 도서 상세 컴포넌트
-- 도서 등록 및 수정 폼
-- AI 표지 이미지 생성 영역
-
-※ 구체적인 컴포넌트 분리 방식과 디자인은 UI 담당자와 협의 후 확정합니다.
-
-## 9. 팀원별 R&R
+## 10. 팀원별 R&R
 
 | 담당자 | 운영 역할 | 기술 역할 |
 |---|---|---|
