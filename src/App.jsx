@@ -12,7 +12,6 @@ import "./App.css";
 import "./book-pages.css";
 
 const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/books`;
->>>>>>> origin/feature/vercel
 
 function App() {
   const [page, setPage] = useState("list");
