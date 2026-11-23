@@ -26,8 +26,13 @@ function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
     }
 
     // 도서 제목 및 내용 확인
-    if (!book || !book.title || !book.title.trim() ||
-        !book.content || !book.content.trim()) {
+    if (
+      !book ||
+      !book.title ||
+      !book.title.trim() ||
+      !book.content ||
+      !book.content.trim()
+    ) {
       alert("도서 제목과 내용을 먼저 입력해주세요.");
       return;
     }
@@ -68,7 +73,7 @@ function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${userApiKey}`
+            Authorization: `Bearer ${userApiKey.trim()}`
           },
           body: JSON.stringify({
             model: selectedModel,
@@ -84,18 +89,104 @@ function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
       // API 오류 확인
       if (!res.ok) {
 
-        if (res.status === 401) {
-          throw new Error("API Key를 확인해주세요.");
-        }
+        // OpenAI API 오류 응답 확인
+        const errorData = await res.json().catch(() => ({}));
+        const apiError = errorData.error || {};
+        const errorCode = apiError.code;
+        const errorType = apiError.type;
 
-        if (res.status === 429) {
+        // 이미지 생성 안전 검토 차단
+        if (errorCode === "moderation_blocked") {
+
+          const moderationStage =
+            apiError.moderation_details?.moderation_stage;
+
+          // 생성 결과물 안전 검토 차단
+          if (moderationStage === "output") {
+            throw new Error(
+              "AI 표지 이미지 생성이 제한되었습니다.\n" +
+              "생성된 이미지가 OpenAI 안전 검토를 통과하지 못했습니다.\n" +
+              "기존 작품의 표지와 유사한 이미지 등 여러 요인이 영향을 줄 수 있으나, " +
+              "정확한 차단 사유는 제공되지 않았습니다.\n" +
+              "독창적인 표지 설명으로 다시 시도해 주세요."
+            );
+          }
+
+          // 입력 내용 안전 검토 차단
+          if (moderationStage === "input") {
+            throw new Error(
+              "AI 표지 이미지 생성 요청이 안전 검토에서 제한되었습니다.\n" +
+              "도서 제목이나 내용에 검토가 필요한 표현이 포함되었을 수 있습니다.\n" +
+              "입력 내용을 확인한 후 다시 시도해 주세요."
+            );
+          }
+
+          // 안전 검토 단계가 확인되지 않은 경우
           throw new Error(
-            "API 요청 제한 또는 사용량 문제가 발생했습니다."
+            "AI 표지 이미지 생성이 안전 검토에 의해 제한되었습니다.\n" +
+            "정확한 차단 사유는 제공되지 않았습니다.\n" +
+            "도서 정보를 확인하고 다시 시도해 주세요."
           );
         }
 
+        // 기타 이미지 생성 관련 안전 검토 오류
+        if (errorType === "image_generation_user_error") {
+          throw new Error(
+            "AI 이미지 생성 과정에서 요청이 거부되었습니다.\n" +
+            "OpenAI 오류 내용: " +
+            (apiError.message || "상세 사유가 제공되지 않았습니다.")
+          );
+        }
+
+        // API Key 오류
+        if (
+          res.status === 401 ||
+          errorCode === "invalid_api_key"
+        ) {
+          throw new Error(
+            "API Key가 올바르지 않거나 인증에 실패했습니다.\n" +
+            "입력한 OpenAI API Key를 확인해 주세요."
+          );
+        }
+
+        // API 사용량 및 결제 오류
+        if (errorCode === "insufficient_quota") {
+          throw new Error(
+            "OpenAI API 사용 한도가 부족합니다.\n" +
+            "API 결제 상태 및 잔여 사용량을 확인해 주세요."
+          );
+        }
+
+        // API 요청 제한 오류
+        if (res.status === 429) {
+          throw new Error(
+            "OpenAI API 요청 제한이 발생했습니다.\n" +
+            "잠시 후 다시 시도하거나 API 사용량을 확인해 주세요."
+          );
+        }
+
+        // 요청 파라미터 오류
+        if (res.status === 400) {
+          throw new Error(
+            "이미지 생성 요청에 문제가 발생했습니다.\n" +
+            "상세 오류: " +
+            (apiError.message || "요청 설정을 확인해 주세요.")
+          );
+        }
+
+        // 서버 오류
+        if (res.status >= 500) {
+          throw new Error(
+            "OpenAI 서버에서 오류가 발생했습니다.\n" +
+            "잠시 후 다시 시도해 주세요."
+          );
+        }
+
+        // 기타 API 오류
         throw new Error(
-          `이미지 생성 요청 실패 (${res.status})`
+          apiError.message
+            ? `이미지 생성 실패: ${apiError.message}`
+            : `이미지 생성 요청 실패 (${res.status})`
         );
       }
 
@@ -122,7 +213,14 @@ function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
       setMessage("표지 이미지 3장이 생성되었습니다.");
 
     } catch (err) {
-      setError(err.message);
+
+      // 오류 메시지 표시
+      setError(
+        err instanceof Error
+          ? err.message
+          : "알 수 없는 오류가 발생했습니다."
+      );
+
     } finally {
       setLoading(false);
     }
@@ -214,7 +312,12 @@ function AICoverGenerator({ book, onSelect, actionLabel = "도서 등록" }) {
 
       {/* 에러 메시지 */}
       {error && (
-        <p className="ai-cover-error">{error}</p>
+        <p
+          className="ai-cover-error"
+          style={{ whiteSpace: "pre-line" }}
+        >
+          {error}
+        </p>
       )}
 
       {/* 생성된 이미지 미리보기 */}
