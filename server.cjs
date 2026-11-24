@@ -198,6 +198,128 @@ server.patch("/books/:id/favorite", (req, res) => {
 
   return res.json(sanitizeBook(updatedBook));
 });
+// 도서별 댓글 조회 API
+server.get("/books/:id/comments", (req, res) => {
+    console.log("댓글 조회 API 호출:", req.params.id);
+
+  const book = findBook(req.params.id);
+
+  if (!book) {
+    return res.status(404).json({
+      message: "도서를 찾을 수 없습니다.",
+    });
+  }
+
+  return res.json(
+    Array.isArray(book.comments) ? book.comments : []
+  );
+});
+
+// 도서별 댓글 등록 API
+server.post("/books/:id/comments", (req, res, next) => {
+  try {
+    const book = findBook(req.params.id);
+
+    if (!book) {
+      return res.status(404).json({
+        message: "도서를 찾을 수 없습니다.",
+      });
+    }
+
+    const content = req.body?.content;
+
+    // 댓글 유효성 검사
+    if (typeof content !== "string" || !content.trim()) {
+      return res.status(400).json({
+        message: "댓글 내용을 입력해 주세요.",
+      });
+    }
+
+    if (content.trim().length > 500) {
+      return res.status(400).json({
+        message: "댓글은 500자 이하로 입력해 주세요.",
+      });
+    }
+
+    // 새로운 댓글 생성
+    const newComment = {
+      id: crypto.randomUUID(),
+      author: "익명 사용자",
+      content: content.trim(),
+      createdAt: new Date().toISOString(),
+    };
+
+    // 기존 댓글 유지
+    const comments = Array.isArray(book.comments)
+      ? book.comments
+      : [];
+
+    // db.json에 댓글 저장
+    router.db
+      .get("books")
+      .find(
+        (item) => String(item.id) === String(req.params.id)
+      )
+      .assign({
+        comments: [...comments, newComment],
+      })
+      .write();
+
+    return res.status(201).json(newComment);
+  } catch (error) {
+    next(error);
+  }
+});
+
+// 도서별 댓글 삭제 API
+server.delete("/books/:id/comments/:commentId", (req, res, next) => {
+  try {
+    const book = findBook(req.params.id);
+
+    if (!book) {
+      return res.status(404).json({
+        message: "도서를 찾을 수 없습니다.",
+      });
+    }
+
+    const comments = Array.isArray(book.comments)
+      ? book.comments
+      : [];
+
+    // 삭제할 댓글 확인
+    const targetComment = comments.find(
+      (item) => String(item.id) === String(req.params.commentId)
+    );
+
+    if (!targetComment) {
+      return res.status(404).json({
+        message: "댓글을 찾을 수 없습니다.",
+      });
+    }
+
+    // 삭제할 댓글을 제외한 나머지 댓글 유지
+    const updatedComments = comments.filter(
+      (item) => String(item.id) !== String(req.params.commentId)
+    );
+
+    // db.json에 변경 사항 저장
+    router.db
+      .get("books")
+      .find(
+        (item) => String(item.id) === String(req.params.id)
+      )
+      .assign({
+        comments: updatedComments,
+      })
+      .write();
+
+    return res.json({
+      message: "댓글이 삭제되었습니다.",
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 // 도서 수정 및 삭제 권한 검사
 server.use("/books/:id", async (req, res, next) => {
