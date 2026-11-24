@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import Button from "../components/common/Button";
 import BookCover from "../components/common/BookCover";
@@ -194,6 +193,20 @@ function BookDetail({ book, onBack, onEdit, onDelete }) {
 
         </div>
       </div>
+
+      {/* 신규: 도서 표지 크게 보기 */}
+      {book.coverImageUrl && (
+        <section className="book-large-cover">
+          <h3>도서 표지</h3>
+
+          <img
+            src={book.coverImageUrl}
+            alt={`${book.title} 표지`}
+            className="large-cover-image"
+          />
+        </section>
+      )}
+
     </div>
   );
 }

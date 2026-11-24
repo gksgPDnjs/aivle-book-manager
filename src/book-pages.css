@@ -235,3 +235,42 @@
     position: static;
   }
 }
+
+/* 도서 상세 페이지 대형 표지 영역 */
+.book-large-cover {
+  margin-top: 24px;
+  padding: 32px;
+  background: #ffffff;
+  border: 1px solid #e2e5ea;
+  border-radius: 12px;
+  text-align: center;
+}
+
+.book-large-cover h3 {
+  margin: 0 0 24px;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+/* 대형 도서 표지 이미지 */
+.large-cover-image {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  height: auto;
+  margin: 0 auto;
+  border-radius: 6px;
+  object-fit: contain;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+/* 모바일 화면 대응 */
+@media (max-width: 768px) {
+  .book-large-cover {
+    padding: 20px;
+  }
+
+  .large-cover-image {
+    max-width: 100%;
+  }
+}
