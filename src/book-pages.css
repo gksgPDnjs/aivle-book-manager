@@ -61,6 +61,11 @@
 .row-book { display: flex; align-items: center; gap: 13px; border: 0; width: 100%; background: none; text-align: left; color: var(--text-main); }
 .row-book strong { font-size: 15px; overflow-wrap: anywhere; }
 .row-book:hover strong { text-decoration: underline; }
+.pagination { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 18px 22px 4px; }
+.pagination button { min-width: 36px; height: 36px; padding: 0 10px; border: 1px solid var(--border); border-radius: 7px; background: white; color: var(--text-main); font-size: 13px; }
+.pagination button:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.pagination button[aria-current="page"] { background: var(--primary); border-color: var(--primary); color: white; font-weight: 700; }
+.pagination button:disabled { opacity: .4; cursor: default; }
 .catalog-total { margin: 0; padding: 16px 22px; color: var(--text-muted); font-size: 12px; }
 .catalog-feedback { padding: 44px 18px; text-align: center; color: var(--text-muted); }
 .catalog-feedback .detail-link { width: auto; margin-inline: auto; }

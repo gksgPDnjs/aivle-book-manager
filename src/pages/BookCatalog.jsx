@@ -10,6 +10,9 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
   day: "2-digit",
 });
 
+// 한 페이지에 보여줄 도서 수
+const PAGE_SIZE = 10;
+
 function BookCatalog({
   books,
   status,
@@ -23,6 +26,7 @@ function BookCatalog({
   const [sort, setSort] = useState("latest");
   const [genreFilter, setGenreFilter] = useState("all");
   const [previewId, setPreviewId] = useState(null);
+  const [page, setPage] = useState(1);
 
   const withCoverCount = books.filter(
     (book) => book.coverImageUrl
@@ -77,9 +81,17 @@ function BookCatalog({
       );
     });
 
+  // 페이지네이션: 필터·정렬된 목록(visible)을 PAGE_SIZE개씩 자르기
+  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages); // 삭제 등으로 페이지가 줄어도 범위 유지
+  const pageBooks = visible.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE
+  );
+
   const selected =
-    visible.find((book) => book.id === previewId) ??
-    visible[0];
+    pageBooks.find((book) => book.id === previewId) ??
+    pageBooks[0];
 
   return (
     <>
@@ -111,7 +123,7 @@ function BookCatalog({
                 type="button"
                 key={label}
                 aria-pressed={filter === label}
-                onClick={() => setFilter(label)}
+                onClick={() => { setFilter(label); setPage(1); }}
               >
                 {label}
                 {status === "ready" && <span>{count}</span>}
@@ -126,7 +138,7 @@ function BookCatalog({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setPage(1); }}
                 aria-label="제목 또는 저자 검색"
                 placeholder="제목 또는 저자 검색"
               />
@@ -135,7 +147,7 @@ function BookCatalog({
             <select
               aria-label="도서 분야 필터"
               value={genreFilter}
-              onChange={(e) => setGenreFilter(e.target.value)}
+              onChange={(e) => { setGenreFilter(e.target.value); setPage(1); }}
             >
               <option value="all">전체 분야</option>
               {GENRES.map((genre) => (
@@ -146,7 +158,7 @@ function BookCatalog({
             <select
               aria-label="도서 정렬"
               value={sort}
-              onChange={(e) => setSort(e.target.value)}
+              onChange={(e) => { setSort(e.target.value); setPage(1); }}
             >
               <option value="latest">최근 등록순</option>
               <option value="title">제목순</option>
@@ -166,7 +178,7 @@ function BookCatalog({
               </thead>
 
               <tbody>
-                {visible.map((book) => {
+                {pageBooks.map((book) => {
                   const created = Date.parse(book.createdAt);
                   const isFavorite = Boolean(book.isFavorite);
 
@@ -284,9 +296,40 @@ function BookCatalog({
             </div>
           )}
 
+          {status === "ready" && totalPages > 1 && (
+            <nav className="pagination" aria-label="도서 목록 페이지">
+              <button
+                type="button"
+                onClick={() => setPage(currentPage - 1)}
+                disabled={currentPage === 1}
+              >
+                이전
+              </button>
+
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map((num) => (
+                <button
+                  type="button"
+                  key={num}
+                  onClick={() => setPage(num)}
+                  aria-current={num === currentPage ? "page" : undefined}
+                >
+                  {num}
+                </button>
+              ))}
+
+              <button
+                type="button"
+                onClick={() => setPage(currentPage + 1)}
+                disabled={currentPage === totalPages}
+              >
+                다음
+              </button>
+            </nav>
+          )}
+
           {status === "ready" && (
             <p className="catalog-total" aria-live="polite">
-              전체 {books.length}권 중 {visible.length}권 표시
+              전체 {books.length}권 중 {visible.length}권 · {currentPage}/{totalPages} 페이지
             </p>
           )}
         </section>
