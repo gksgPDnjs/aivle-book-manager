@@ -215,3 +215,18 @@
   .catalog-table :is(th, td):first-child { width: 34%; }
   .genre-badge { padding: 4px 6px; font-size: 11px; white-space: normal; }
 }
+
+/* 도서 미리보기 스크롤 따라가기 */
+.book-preview {
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  height: fit-content;
+}
+
+/* 작은 화면에서는 고정 해제 */
+@media (max-width: 900px) {
+  .book-preview {
+    position: static;
+  }
+}
