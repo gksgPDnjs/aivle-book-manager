@@ -28,13 +28,13 @@ class BookServiceTest {
 
     // 1. 전체 도서 조회
     @Test
-    void getAllBooksTest() {
+    void findAllTest() {
         Book book = new Book();
 
         when(bookRepository.findAll())
                 .thenReturn(List.of(book));
 
-        List<Book> result = bookService.getAllBooks();
+        List<Book> result = bookService.findAll();
 
         assertEquals(1, result.size());
         verify(bookRepository).findAll();
@@ -42,22 +42,22 @@ class BookServiceTest {
 
     // 2. 빈 도서 목록 조회
     @Test
-    void getEmptyBooksTest() {
+    void findAllEmptyTest() {
         when(bookRepository.findAll())
                 .thenReturn(List.of());
 
-        assertTrue(bookService.getAllBooks().isEmpty());
+        assertTrue(bookService.findAll().isEmpty());
     }
 
     // 3. 개별 도서 조회
     @Test
-    void getBookByIdTest() {
+    void findByIdTest() {
         Book book = new Book();
 
         when(bookRepository.findById("test-id"))
                 .thenReturn(Optional.of(book));
 
-        Book result = bookService.getBookById("test-id");
+        Book result = bookService.findById("test-id");
 
         assertSame(book, result);
     }
@@ -70,13 +70,13 @@ class BookServiceTest {
 
         assertThrows(
                 BookNotFoundException.class,
-                () -> bookService.getBookById("invalid-id")
+                () -> bookService.findById("invalid-id")
         );
     }
 
     // 5. 도서 등록
     @Test
-    void createBookTest() {
+    void createTest() {
         Book book = new Book();
         book.setTitle("테스트 도서");
         book.setContent("테스트 내용");
@@ -84,7 +84,7 @@ class BookServiceTest {
 
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.createBook(book);
+        Book result = bookService.create(book);
 
         assertSame(book, result);
         assertEquals("테스트 도서", result.getTitle());
@@ -96,7 +96,7 @@ class BookServiceTest {
 
     // 6. 도서 부분 수정
     @Test
-    void updateBookTest() {
+    void updateTest() {
         Book book = new Book();
         book.setId("test-id");
         book.setTitle("기존 제목");
@@ -114,7 +114,7 @@ class BookServiceTest {
 
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.updateBook("test-id", request);
+        Book result = bookService.update("test-id", request);
 
         assertEquals("수정된 제목", result.getTitle());
         assertEquals("기존 내용", result.getContent());
@@ -131,6 +131,7 @@ class BookServiceTest {
         Book book = new Book();
         book.setTitle("기존 제목");
         book.setContent("기존 내용");
+        book.setAuthor("기존 저자");
 
         Book request = new Book();
         request.setCoverImageUrl("https://example.com/cover.png");
@@ -140,10 +141,11 @@ class BookServiceTest {
 
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.updateBook("test-id", request);
+        Book result = bookService.update("test-id", request);
 
         assertEquals("기존 제목", result.getTitle());
         assertEquals("기존 내용", result.getContent());
+        assertEquals("기존 저자", result.getAuthor());
         assertEquals("https://example.com/cover.png",
                 result.getCoverImageUrl());
 
@@ -152,13 +154,13 @@ class BookServiceTest {
 
     // 8. 도서 삭제
     @Test
-    void deleteBookTest() {
+    void deleteTest() {
         Book book = new Book();
 
         when(bookRepository.findById("test-id"))
                 .thenReturn(Optional.of(book));
 
-        bookService.deleteBook("test-id");
+        bookService.delete("test-id");
 
         verify(bookRepository).delete(book);
     }
@@ -171,7 +173,7 @@ class BookServiceTest {
 
         assertThrows(
                 BookNotFoundException.class,
-                () -> bookService.deleteBook("invalid-id")
+                () -> bookService.delete("invalid-id")
         );
 
         verify(bookRepository, never()).delete(any(Book.class));

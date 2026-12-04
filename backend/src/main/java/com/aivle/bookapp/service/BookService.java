@@ -3,7 +3,6 @@ package com.aivle.bookapp.service;
 import com.aivle.bookapp.domain.Book;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.exception.BookNotFoundException;
-
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,27 +16,27 @@ public class BookService {
 
     private final BookRepository bookRepository;
 
-    // 전체 도서 조회
-    public List<Book> getAllBooks() {
+    // BOOK-01: 전체 도서 조회
+    public List<Book> findAll() {
         return bookRepository.findAll();
     }
 
-    // 개별 도서 조회
-    public Book getBookById(String id) {
+    // BOOK-02: 개별 도서 조회
+    public Book findById(String id) {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
-    // 도서 등록
+    // BOOK-03: 도서 등록
     @Transactional
-    public Book createBook(Book book) {
+    public Book create(Book book) {
         return bookRepository.save(book);
     }
 
-    // 도서 부분 수정
+    // BOOK-04: 도서 부분 수정
     @Transactional
-    public Book updateBook(String id, Book request) {
-        Book book = getBookById(id);
+    public Book update(String id, Book request) {
+        Book book = findById(id);
 
         if (request.getTitle() != null) {
             book.setTitle(request.getTitle());
@@ -54,10 +53,10 @@ public class BookService {
         return bookRepository.save(book);
     }
 
-    // 도서 삭제
+    // BOOK-05: 도서 삭제
     @Transactional
-    public void deleteBook(String id) {
-        Book book = getBookById(id);
+    public void delete(String id) {
+        Book book = findById(id);
         bookRepository.delete(book);
     }
 }
