@@ -1,367 +1,456 @@
-# AI 기반 도서관리 시스템
+# 작가의 산책 (Aivle Library)
 
-**KT AIVLE School | AI 트랙 미니프로젝트 4차**
+**KT AIVLE School 미니프로젝트 5차 · README V0.1 · 1일차 개발 기록**
 
-React와 json-server를 활용하여 도서를 등록·조회·수정·삭제하고, OpenAI GPT Image API로 도서에 어울리는 AI 표지를 생성하는 웹 애플리케이션입니다. 현재 버전에는 **도서별 비밀번호 인증**, **관리자 로그인·통계 대시보드**, **도서 분야 분류**, **검색·필터·정렬·즐겨찾기·페이지네이션**, **도서별 익명 댓글** 기능도 추가되어 있습니다.
+> 갱신일: 2026-12-04 / 기준 브랜치: `backend` / 기준 커밋: `3cef30a`
+> **기본 API 5종의 Controller→Service 연결, POST 입력 검증·전역 예외·CORS가 구현됐다.** Gradle 컴파일 및 테스트 15개가 통과했다. 실제 HTTP·프론트엔드 연동 완료와 구분한다.
 
-## 1. 프로젝트 개요
+## 목차
 
-| 항목 | 내용 |
+1. [프로젝트 소개](#01-프로젝트-소개)
+2. [프로젝트 목표](#02-프로젝트-목표)
+3. [팀원 및 역할 분담](#03-팀원-및-역할-분담)
+4. [기술 스택](#04-기술-스택)
+5. [시스템 아키텍처](#05-시스템-아키텍처)
+6. [프로젝트 폴더 구조](#06-프로젝트-폴더-구조)
+7. [ERD](#07-erd)
+8. [API 명세서](#08-api-명세서)
+9. [프로젝트 실행 방법](#09-프로젝트-실행-방법)
+10. [주요 구현 기능](#10-주요-구현-기능)
+11. [주요 실행 화면](#11-주요-실행-화면)
+12. [일차별 개발 과정](#12-일차별-개발-과정)
+13. [테스트 및 검증](#13-테스트-및-검증)
+14. [트러블슈팅](#14-트러블슈팅)
+15. [배포 및 향후 개선](#15-배포-및-향후-개선)
+
+## 01. 프로젝트 소개
+
+작가의 산책은 사용자가 제목·저자·내용을 입력해 도서를 등록하고, AI 표지를 생성·선택하며 도서 정보를 관리하는 웹 서비스다.
+
+4차에서는 React·Vite와 JSON Server·Express, db.json으로 도서 CRUD·검색·필터·정렬·즐겨찾기·분야 분류·관리자 통계·익명 댓글 등을 구현했다. 5차는 이 프론트엔드를 기반으로 Spring Boot의 Controller–Service–Repository 계층과 JPA/H2를 적용하고, 서버 개발·REST API·예외 처리·통합을 학습하는 것이 목적이다.
+
+교안 필수 도서 CRUD와 AI 표지 저장을 우선하며, 추가 기능 전체를 V1.0 범위로 확정하고 단계적으로 이전한다. 기존 코드에 기능이 있다는 이유만으로 Spring에서도 동작한다고 표시하지 않는다.
+
+기존 설명·실행 이력·화면·4차 R&R은 [4차 README 보관본](docs/archive/README-mini4.md)에 남겼다. 보관본의 루트 실행 경로·완료 체크리스트는 현재 5차 안내와 구분한다.
+
+## 02. 프로젝트 목표
+
+- 기존 프론트엔드의 데이터와 fetch 호출을 분석해 REST API를 설계한다.
+- Spring Boot·Spring MVC 기반 계층형 백엔드를 구축한다.
+- JPA·H2를 사용해 도서 정보와 대용량 표지를 저장한다.
+- 기존 React와 신규 API의 경로·필드·응답·오류를 맞춘다.
+- 브라우저의 AI 표지 생성과 Backend의 Data URL 저장 흐름을 유지한다.
+- 도서 인증·즐겨찾기·댓글·관리자·분류 등 기존 추가 기능을 단계적으로 이전한다.
+- GitHub 브랜치·PR과 담당 역할을 통해 협업하고 설계·검증 기록을 남긴다.
+
+| PM 문서 마일스톤 | 현황 |
 |---|---|
-| 프로젝트명 | AI 표지 생성을 지원하는 도서관리시스템 |
-| 서비스명 | 작가의 산책 |
-| 프로젝트 유형 | React 기반 웹 애플리케이션 + json-server REST API |
-| 개발 방식 | 조별 협업 |
-| 프로젝트 기간 | 3일 |
-| 주요 기능 | 도서 CRUD, AI 표지 생성·저장, 도서별 비밀번호 인증, 관리자 대시보드, 분야 분류·검색·필터·정렬·즐겨찾기·페이지네이션, 도서별 댓글 |
-| 데이터 관리 | `json-server` + `db.json` |
-| 협업 도구 | Git, GitHub |
+| M1 ERD | 공식 개발 설계 V1.0 확정. COMMENTS 포함, 실제 구현·인수 검증 대기 |
+| M2 API 명세 | 공식 개발 명세 V1.0 확정. 필수·추가 기능·보안 정책 승인 완료, 구현 차이 별도 관리 |
+| M3 README | V0.1, 실제 구현·검증 현황 관리. ERD/API V1.0의 개발 계약과 구분 |
+| M4 통합 이슈 / M5 발표·제출 | 후속 진행 예정 |
 
-### 프로젝트 목표
+## 03. 팀원 및 역할 분담
 
-- 등록된 도서를 목록·상세 화면에서 조회하고 등록·수정·삭제
-- 도서 제목·저자·내용으로 AI 표지 3장을 생성하고 원하는 이미지 선택
-- 선택한 AI 이미지를 도서 정보에 저장하고 수정 화면에서 재생성·교체
-- 도서 등록 시 비밀번호를 설정하고, 수정·삭제 전에 서버에서 비밀번호 확인
-- 제목·저자 검색, 표지 유무·즐겨찾기 필터, 정렬 제공
-- 로딩·오류·빈 목록 상태를 사용자에게 안내
-- 도서 분야(17종) 분류 및 분야별 검색, 목록 페이지네이션 제공
-- 관리자 인증 후 도서 현황 통계와 최근 등록 도서 확인
-- 도서별 익명 댓글을 조회·등록·삭제하고, 도서 상세 화면에서 표지를 크게 보기
+현재 5차의 6인 역할은 다음과 같다.
 
-## 2. 기술 스택
-
-| 구분 | 기술 | 용도 |
+| 역할 | 담당자 | 주요 업무 |
 |---|---|---|
-| Frontend | React, Vite | 화면 구성·개발 서버 |
-| Language | JavaScript, HTML, CSS | UI 및 로직 |
-| 상태 관리 | React `useState`, `useEffect` | 입력값·조회·로딩·오류 관리 |
-| API 통신 | `fetch` | REST API 호출 |
-| 데이터 서버 | `json-server@0.17.4`, `express@4` | `db.json` CRUD 및 미들웨어 |
-| 비밀번호 | `bcryptjs` | 도서 비밀번호 해시 생성·검증 |
-| 환경변수 | `dotenv` | `.env`의 `MASTER_PASSWORD` 로드 |
-| AI 이미지 생성 | OpenAI GPT Image API | 도서 표지 3장 생성 |
-| 협업 | Git, GitHub | 브랜치 기반 공동 개발 |
+| PM | 배준현 | ERD·API·README·일정·이슈·발표자료 |
+| Backend Domain / Repository | 심규현 | Entity·Repository·DB 연동 |
+| Backend Service | 유한솔 | 비즈니스 로직·트랜잭션·서비스 예외·단위 테스트 |
+| Backend Controller | 한혜원 | REST API·입력 검증·Postman |
+| 통합 / 예외 처리 | 이한용 | CORS·환경설정·전역 예외·풀스택 통합 |
+| AI / Frontend 연동 | 김지형 | 프론트 분석·신규 API 연동·AI 표지·E2E |
 
-## 3. 서비스 구성도
 
-### 3.1 도서 조회·등록·수정·삭제
+4차 README의 팀원 기록은 배준현(PM·기획), 이한용(발표·문서), 김지형(OpenAI 연동), 유한솔(UI·레이아웃), 심규현(CRUD 연동), 한혜원(스타일링·QA)이다. 이는 **4차 기록**이며 위 표의 5차 역할과 구분한다.
+
+### 최신 반영 역할별 현황 (3e37d7d → 3cef30a)
+
+| 역할 | 확인한 변경 | 남은 확인 |
+|---|---|---|
+| Domain / Repository | SIMGH 커밋: Entity 검증 및 Repository 테스트 5개 추가 | 기존 ID 이전·최대 이미지 JPA·댓글 FK |
+| Service | HANSOL 커밋: 메서드명 통일·테스트 갱신, PATCH CORS 수정 | author/genre PATCH·검증 실패 정책·인증 |
+| Controller | hyewon 커밋: CRUD 5종 Service 연결·POST @Valid | HTTP 성공/오류 및 표지 단독 PATCH |
+| 통합 / 예외 | GitHub Leeh2 커밋: WebConfig·전역 예외·500 로그 | 허용 출처 범위·PATCH JPA 검증 400·기본 HTTP 예외 상태·민감 로그 |
+| AI / Frontend | 해당 범위 frontend 변경 없음 | VITE_API_URL·adminRequest import·실제 CRUD/AI E2E |
+| PM | ERD/API/README 기준 갱신, 개인 보고서 링크 제거 | V1.0 계약과 구현 차이·시연·검증 결과 반영 |
+
+PR 병합 이력은 GitHub 통합 사실이며 기능의 HTTP 검증을 대신하지 않는다. build.gradle/application.yaml 및 Repository 메서드/ID 타입은 이전 기준 대비 변경이 없다.
+
+## 04. 기술 스택
+
+선언 버전·lock 버전·실행 검증 버전을 구분한다. 의존성 선언만 있는 항목을 기능 구현 완료로 표시하지 않는다.
+
+| 구분 | 기술·버전 | 현재 사용/확인 수준 |
+|---|---|---|
+| Java | toolchain 17 | 현재 백엔드 컴파일·테스트 사용 |
+| Spring Boot | build.gradle 4.2.0 | 컨텍스트 초기화 성공 |
+| Spring MVC | starter-webmvc, 개별 버전은 Boot 관리 | Controller 5종 Service 연결, 코드상 200/201/204 |
+| Spring Data JPA | starter-data-jpa, 개별 버전은 Boot 관리 | JpaRepository<Book,String>·Entity 구현 |
+| Hibernate | 검증 로그 7.4.15.Final | Entity 기반 BOOKS 생성문 확인 |
+| H2 Database | 검증 로그 2.5.252 | mem:bookdb·콘솔 설정. 별도 테스트 DB의 Repository CRUD 테스트 통과 |
+| Lombok | 선언·애너테이션 사용, 개별 버전 미확인 | Getter/Setter/생성자·Service 생성자 주입 |
+| Validation | starter-validation 선언 | POST @Valid, Entity @NotBlank/@Size 적용. PATCH HTTP 오류 처리 보완 필요 |
+| Gradle | Wrapper 9.9.3 | compileJava·compileTestJava·test 성공 기록 |
+| React / React DOM | 선언 ^19.3.1 / lock 19.3.1 | 기존 프론트엔드 코드 |
+| Vite | 선언 ^8.3.6 / lock 8.3.8 | 기존 개발·빌드 설정. 이동 후 실행은 재검증 예정 |
+| JSON Server / Express | lock 0.17.4 / 4.22.3 | 4차 레거시 실행 경로 유지 |
+| bcryptjs / dotenv | lock 3.0.3 / 18.0.10 | 기존 Node 인증·환경변수 처리. Spring으로 자동 이전되지 않음 |
+| OpenAI API | 코드 기본 이미지 모델 gpt-image-2 | 기존 React 직접 호출 코드. 이번 단계 실제 유료 호출 미수행 |
+| Git / GitHub | 버전 별도 고정 없음 | backend 통합 브랜치·PR 병합 이력 확인 |
+| IntelliJ IDEA | 버전 미확인 | PM의 백엔드 프로젝트 열기 완료 전달 |
+| VS Code | 버전 미확인 | 기존 프론트엔드 개발 도구 기록 |
+| Postman | 버전 미확인 | 교안 권장 검증 도구, 신규 HTTP 테스트 미수행 |
+| Draw.io | 파일 버전은 앱 버전이 아님 | ERD·아키텍처 XML/PNG 제작, 앱 직접 열기·내보내기 미검증 |
+
+설정 근거는 [build.gradle](backend/build.gradle), [Gradle Wrapper](backend/gradle/wrapper/gradle-wrapper.properties), [package.json](frontend/package.json), [package-lock.json](frontend/package-lock.json)이다. 현재 도구 확인값은 Node v26.13.1·npm 11.20.0이지만 권장/최소 버전으로 확정한 값은 아니다. package.json에 engines 지정은 없다.
+
+## 05. 시스템 아키텍처
+
+### 4차 기존 구조
+
+React ↔ JSON Server / Express ↔ db.json. 기존 Node가 도서 인증·즐겨찾기·댓글·관리자·분류 등을 처리한다.
+
+![4차 기존 아키텍처](docs/architecture/legacy-architecture.png)
+
+### 5차 목표 구조와 현재 상태
+
+React ↔ Controller ↔ Service ↔ Repository ↔ H2가 목표다. 현재 Entity·Repository·Service는 구현됐고 JPA/H2 초기화는 확인했다. **Controller→Service는 연결됐고, React 연동은 검증 대기다.** 그림의 실선도 실제 CRUD 통합 테스트를 모두 통과했다는 의미는 아니다.
+
+![5차 목표 아키텍처](docs/architecture/target-architecture.png)
+
+구조도는 기존 3e37d7d 시점의 상태 라벨을 포함한다. 현재는 그림의 Controller→Service 미연결·501 표기가 해소됐다. 계층 구조 변경이 없어 원본·PNG는 이번에 변경하지 않았으며 최신 구현 상태는 본문과 API 명세를 따른다.
+
+### AI 표지 생성 및 저장
+
+기존 React는 사용자가 입력한 API Key로 OpenAI를 직접 호출해 b64_json을 받고, PNG Data URL로 변환해 표지를 선택한다. 5차 목표는 그 결과를 PATCH /books/{id}의 coverImageUrl로 보내 H2에 저장하는 것이다. 현재 표지 갱신 Service와 TEXT 매핑은 있으나 HTTP 저장·표시 연동은 미완료다.
+
+![AI 표지 생성·저장 흐름](docs/architecture/ai-cover-flow.png)
+
+위 흐름도의 501·Service 미연결 라벨은 3e37d7d 기록이다. 현재 PATCH 연결은 완료됐고 실제 대용량 저장·React 표시는 미검증이다.
+
+표지 생성 Key는 브라우저 직접 호출에 사용한다. 기존 **장르 분류**가 Node 서버에서 요청 Key를 일시 사용하는 흐름과 구분한다. 편집 원본은 [system-architecture.drawio](docs/architecture/system-architecture.drawio)이며 3페이지로 구성된다. XML·PNG 검수와 Draw.io 앱 직접 열기·내보내기 검증은 별개이며, 후자는 미완료다.
+
+## 06. 프로젝트 폴더 구조
+
+현재 존재하는 주요 파일만 표시한다. 생성되는 build·node_modules는 생략했다.
 
 ```text
-[React : localhost:5173]
-       │
-       │ fetch (GET / POST / PATCH / DELETE)
-       ▼
-[server.cjs : localhost:3000]
-       │ json-server / express
-       │ ├─ 도서별 비밀번호 확인 (bcryptjs)
-       │ ├─ MASTER_PASSWORD 확인 (.env / dotenv)
-       │ ├─ 도서별 댓글 조회·등록·삭제
-       │ └─ 요청 JSON 크기 최대 20MB
-       ▼
-     [db.json]
+aivle-book-manager/
+├─ README.md
+├─ frontend/
+│  ├─ package.json / package-lock.json / vite.config.js
+│  ├─ .env.example
+│  ├─ db.json / db.backup.json
+│  ├─ server.cjs
+│  ├─ admin-auth.cjs / admin-stats.cjs / genreClassifier.cjs
+│  ├─ src/
+│  │  ├─ App.jsx / admin-api.js / genres.js
+│  │  ├─ pages/                 # 도서·관리자 화면
+│  │  └─ components/            # cover·admin·common·layout
+│  └─ tests/                    # 기존 Node 인증·통계·서버 검사
+├─ backend/
+│  ├─ build.gradle / settings.gradle
+│  ├─ gradlew / gradlew.bat / gradle/wrapper/
+│  └─ src/
+│     ├─ main/java/com/aivle/bookapp/
+│     │  ├─ BookappApplication.java
+│     │  ├─ domain/Book.java
+│     │  ├─ repository/BookRepository.java
+│     │  ├─ service/BookService.java
+│     │  ├─ controller/BookController.java
+│     │  ├─ config/WebConfig.java              # localhost:5173 CORS
+│     │  └─ exception/                        # 400/401/403/404/500 전역 처리
+│     ├─ main/resources/application.yaml
+│     └─ test/java/com/aivle/bookapp/          # 컨텍스트·Service·Repository 테스트
+└─ docs/
+   ├─ ERD.md / ERD-decisions.md
+   ├─ API.md / API-decisions.md
+   ├─ erd/                      # Draw.io·개념/논리/물리 PNG
+   ├─ architecture/             # Draw.io·구조/흐름 PNG
+   ├─ archive/README-mini4.md
+   └─ 01~07 화면 PNG            # 4차 화면 기록
 ```
 
-### 3.2 AI 표지 이미지 생성·저장
+개인 PM 분석·검증 보고서는 저장소 외부에서 관리하며 공용 문서에서는 링크하지 않는다. ERD·API 본문 및 의사결정 문서는 공용 docs에 유지한다.
 
-```text
-[React: 도서 제목·저자·내용]
-       │ 이미지 생성 요청
-       ▼
-[OpenAI Images API]
-       │ b64_json (이미지 3장)
-       ▼
-[Data URL 변환 → 사용자가 표지 1장 선택]
-       │
-       ├─ 도서 등록: POST /books (coverImageUrl 포함)
-       └─ 도서 수정: PATCH /books/:id (비밀번호 인증 후)
-       ▼
-[db.json의 coverImageUrl]
-```
+Comment Entity·Repository는 아직 존재하지 않는다. 현재 설정 파일 이름은 application.yml이 아닌 **application.yaml**이다.
 
-## 4. 구현 기능 및 현황
+## 07. ERD
 
-아래의 **구현**은 업로드된 소스코드 기준이며, 모든 환경에서의 통합 테스트 완료를 뜻하지는 않습니다.
+ERD는 공식 개발 설계 **V1.0으로 확정**했다. BOOKS·COMMENTS·필수 book_id FK·ON DELETE CASCADE를 모두 포함한다. 현재 코드는 BOOKS만 구현됐으며 COMMENTS·FK·댓글 종속 삭제 구현 및 실제 검증은 대기다. 다이어그램은 최종 개발 구조를 표시한다.
 
-| 기능 | 구현 내용 | 현황 |
+### 개념적 ERD
+
+![개념적 ERD](docs/erd/conceptual-erd.png)
+
+### 논리적 ERD
+
+![논리적 ERD](docs/erd/logical-erd.png)
+
+### 물리적 ERD
+
+![물리적 ERD](docs/erd/physical-erd.png)
+
+Book은 String UUID/VARCHAR(36), 본문·표지 TEXT, hash VARCHAR(255), nullable genre/hash, 날짜 TIMESTAMP(6) WITH TIME ZONE, Java Boolean을 사용한다. favorite는 NOT NULL·DEFAULT FALSE와 PrePersist null 보정이 있다.
+
+상세 정의: [ERD.md](docs/ERD.md) · [설계 결정·구현 차이](docs/ERD-decisions.md) · [편집 가능한 Draw.io](docs/erd/library-erd.drawio).
+
+## 08. API 명세서
+
+API는 공식 개발 명세 **V1.0으로 확정**했다. 목표 요청·응답·검증·권한은 API.md가 개발 기준이다. 아래 표는 현재 Controller 코드 기준이며 HTTP 실측 완료를 뜻하지 않는다. 구현 차이는 API-decisions.md에서 관리한다.
+
+| ID | Method | Endpoint | 목표 성공 응답 | 현재 Spring |
+|---|---|---|---|---|
+| BOOK-01 | GET | /books | 200, 도서 배열 | Service 연결·200 배열 |
+| BOOK-02 | GET | /books/{id} | 200, 도서 객체 | Service 연결·200 객체 / 없음 404 |
+| BOOK-03 | POST | /books | 201, 저장 도서 | Service 연결·201 / POST 검증 400 |
+| BOOK-04 | PATCH | /books/{id} | 200, 수정 도서 | Service 연결·200 / 없음 404 |
+| BOOK-05 | DELETE | /books/{id} | 204, 빈 본문 | Service 연결·204 / 없음 404 |
+
+Service PATCH는 title/content/coverImageUrl만 변경한다. V1.0에 확정된 author/genre 수정과 null/presence 규칙은 구현 측 수정 과제다. AI 표지 저장은 기존 PATCH를 재사용한다.
+
+| 기존 추가 기능 | 기존 호출 경로 | Spring 상태 |
 |---|---|---|
-| 도서 목록 조회 | `GET /books`, 전체 도서 목록 표시 | 구현 |
-| 도서 상세 조회 | `GET /books/:id`, 선택한 도서 상세 정보 표시 | 구현 |
-| 도서 등록 | 제목·저자·내용·표지·비밀번호 입력 후 `POST` | 구현 |
-| 도서 수정 | 도서 비밀번호 확인 후 `PATCH`, 표지 재생성·변경 가능 | 구현 |
-| 도서 삭제 | 비밀번호 입력과 삭제 확인 후 `DELETE` | 구현 |
-| AI 표지 생성 | GPT Image 모델·품질 선택, 표지 이미지 3장 생성 | 구현 |
-| AI 표지 선택·저장 | 생성 이미지 선택 후 Data URL을 `coverImageUrl`에 저장 | 구현 |
-| 목록 검색 | 제목 또는 저자 검색 | 구현 |
-| 목록 필터 | 전체 / 표지 있음 / 표지 없음 / 즐겨찾기 | 구현 |
-| 목록 정렬 | 최근 등록순 / 제목순 | 구현 |
-| 즐겨찾기 | 별표 버튼으로 등록·해제, 서버에 반영 | 구현 |
-| 도서 분야 분류 | 17개 허용 분야 중 선택/입력, 그 외 입력은 서버에서 AI 자동 분류 시도 | 코드 구현 |
-| 분야 필터·페이지네이션 | 분야 필터와 페이지당 10권 표시 | 구현 |
-| 관리자 페이지 | 관리자 로그인, 세션 확인·로그아웃 및 통계 대시보드 | 코드 구현 |
-| 수정일 표시 | 도서 상세 상단에 `updatedAt` 날짜 표시 | 구현 |
-| 상세 화면 개선 | 표지 즐겨찾기 하트, 수정·삭제 더보기 메뉴, 큰 표지 이미지 | 코드 구현 |
-| 도서별 댓글 | 댓글 조회·등록·삭제, 익명 작성자, 500자 제한, `db.json` 저장 | 코드 구현 |
-| 조회 상태 안내 | 로딩·오류·빈 목록·조건에 맞는 결과 없음 표시, 재시도 | 구현 |
-| 비밀번호 보호 | 도서별 8자 이상 비밀번호, bcrypt 해시 저장, 수정·삭제 서버 검증 | 구현 |
-| 관리자 비밀번호 | `.env`의 11자 이상 `MASTER_PASSWORD`로 도서 관리 가능 | 구현 |
+| 도서 비밀번호 확인 | POST /books/{id}/verify | 구현 예정 |
+| 즐겨찾기 전환 | PATCH /books/{id}/favorite | 구현 예정 |
+| 댓글 조회·등록 | GET/POST /books/{id}/comments | 구현 예정 |
+| 댓글 삭제 | DELETE /books/{id}/comments/{commentId} | 구현 예정 |
+| 관리자 로그인·로그아웃 | POST /admin/login, /admin/logout | 구현 예정 |
+| 관리자 세션·통계 | GET /admin/session, /admin/stats | 구현 예정 |
+| AI 장르 자동 분류 | 독립 경로 없음, 기존 POST /books 내부 처리 | 이전 예정 |
 
-## 5. 프로젝트 실행 방법
+상세 요청·응답·검증·권한은 [API.md](docs/API.md), 정책·현재 차이·팀 요청은 [API-decisions.md](docs/API-decisions.md)를 따른다. README에서 상세 JSON 규격을 중복 확정하지 않는다.
 
-### 5.1 개발 환경
+## 09. 프로젝트 실행 방법
 
-- Node.js / npm
-- VS Code
-- Git
-- GitHub 저장소 접근 권한 (Private 저장소)
+### 9.1 저장소 받기 — 새 clone 명령 검증 예정
 
-### 5.2 프로젝트 다운로드
-
-```cmd
-git clone https://github.com/gksgPDnjs/aivle-book-manager.git
+```bash
+git clone --branch backend https://github.com/gksgPDnjs/aivle-book-manager.git
 cd aivle-book-manager
+git status --short --branch
 ```
 
-### 5.3 패키지 설치
+기존 clone은 로컬 변경을 확인한 뒤 backend 브랜치를 사용한다. 위 clone은 이번 문서 작업에서 새로 실행하지 않았다. 접근 권한이 필요한 저장소라면 팀 계정 권한을 확인한다.
 
-프로젝트 루트(`package.json`이 있는 위치)에서 실행합니다.
+### 9.2 Frontend 설치·실행 — 이동 후 구조에서 재검증 예정
 
-```cmd
-npm install
-```
-
-기존 서버 구성에 사용한 패키지:
-
-```cmd
-npm.cmd install json-server@0.17.4 express@4
-```
-
-**도서 비밀번호 인증 및 환경변수 처리에 추가로 필요한 패키지:**
-
-```cmd
-npm.cmd install bcryptjs dotenv
-```
-
-| 패키지 | 용도 |
-|---|---|
-| `json-server@0.17.4` | REST API 및 `db.json` 저장 |
-| `express@4` | 20MB 크기의 JSON 요청 처리 |
-| `bcryptjs` | 비밀번호 해시 생성·비교 |
-| `dotenv` | `.env` 환경변수 읽기 |
-
-`npm.cmd`는 Windows PowerShell에서 `npm.ps1` 실행 정책 오류를 피할 때 사용하는 명령입니다. CMD에서는 `npm install ...`도 가능합니다. 위 패키지가 **이미 `package.json`과 `package-lock.json`에 반영되어 GitHub에 커밋된 경우**, 다른 팀원은 `npm install`만 실행하면 됩니다. 처음 의존성을 추가했다면 두 파일도 함께 커밋해야 합니다.
-
-### 5.4 관리자 마스터 비밀번호 설정 (`.env`)
-
-`server.cjs`는 시작할 때 프로젝트 루트의 `.env`에서 `MASTER_PASSWORD`를 읽습니다. **설정값이 없거나 11자 미만이면 서버가 실행되지 않습니다.**
-
-`package.json`, `db.json`, `server.cjs`와 같은 위치에 `.env` 파일을 생성하고 아래 형식으로 입력합니다.
-
-```dotenv
-MASTER_PASSWORD=본인이_정한_11자_이상의_비밀번호
-```
-
-- 위 값은 **형식 예시**이며, 실제로는 본인만 아는 충분히 긴 비밀번호를 사용하세요.
-- `.env`를 GitHub에 올리지 마세요. `.gitignore`에 `.env`가 포함되어 있는지 확인해야 합니다.
-- 팀원마다 로컬 환경에 별도로 `.env`를 생성해야 합니다.
-- 현재 마스터 비밀번호는 모든 도서의 수정·삭제 검증에서 사용할 수 있습니다.
-
-### 5.5 데이터 서버 실행 (터미널 1)
-
-```cmd
-node server.cjs
-```
-
-- 서버: <http://localhost:3000>
-- 도서 목록 API: <http://localhost:3000/books>
-- 저장 파일: `db.json`
-- 요청 JSON 제한: **20MB** (AI 이미지 Data URL 저장 지원)
-
-**주의:** `json-server --watch db.json --port 3000`으로 실행하면 `server.cjs`의 20MB 제한 설정, 비밀번호 인증, 즐겨찾기 전용 API, `.env` 마스터 비밀번호 검증이 적용되지 않습니다. **반드시 `node server.cjs`로 실행하세요.**
-
-### 5.6 React 개발 서버 실행 (터미널 2)
-
-```cmd
+```bash
+cd frontend
+npm ci
 npm run dev
 ```
 
-웹페이지: <http://localhost:5173>
+`package.json`은 루트가 아닌 frontend에 있다. Windows PowerShell 실행 정책 문제가 있으면 npm 대신 npm.cmd를 사용할 수 있다. Vite 기본 안내 주소는 http://localhost:5173 이며, 포트 사용 중이면 다른 포트가 선택될 수 있다.
 
-React와 데이터 서버는 **서로 다른 터미널 2개**에서 각각 실행합니다. 브라우저에서 `localhost:3000/`에 직접 접속할 경우 루트 경로는 `404`일 수 있으므로, 서버 확인은 반드시 `/books`로 진행하세요.
+새 Spring으로 전환할 때 frontend의 로컬 .env 또는 .env.local에 다음 공개 주소 설정을 사용한다. 이는 **연동 목표 설정**이며 현재 Spring CORS는 http://localhost:5173만 허용한다. 5174·127.0.0.1·배포 출처는 담당자 설정 변경이 필요하다.
 
-## 6. 데이터 구조 (`db.json`)
-
-도서 데이터는 프로젝트 루트의 `db.json`에 보관됩니다. 빈 데이터 구조는 다음과 같습니다.
-
-```json
-{
-  "books": []
-}
+```dotenv
+VITE_API_URL=http://localhost:8080
 ```
 
-### 도서 필드
+주소에는 /books를 붙이지 않는다. Vite 환경변수 변경 후 재시작하고, 배포 빌드 값 변경 시 재빌드한다. 기존 Node 모드는 3000을 사용한다. VITE_ 변수는 클라이언트에 노출되므로 비밀번호·세션 비밀값·API Key를 넣지 않는다.
 
-| 필드 | 타입 | 설명 |
+### 9.3 Backend 환경·컴파일·테스트
+
+JDK 17과 Gradle Wrapper를 사용한다. 별도 전역 Gradle 설치는 필요하지 않지만 최초 Wrapper·의존성 다운로드에는 네트워크가 필요할 수 있다.
+
+```powershell
+cd backend
+java -version
+.\gradlew.bat --no-daemon compileJava test
+```
+
+기본 명령형은 환경별 검증 예정이다. 이 PC의 이전 성공 검증에서는 JAVA_HOME과 사용자 Gradle 캐시 경로를 명시했다. 실제 경로를 넣어 실행하는 템플릿은 다음과 같다.
+
+```powershell
+$env:JAVA_HOME='<JDK_17_설치_경로>'
+.\gradlew.bat --gradle-user-home '<사용자_Gradle_캐시_경로>' --no-daemon compileJava test
+```
+
+위 꺾쇠 경로는 실제 값으로 바꿔야 한다. 이번 3cef30a 검증은 위 템플릿에 이 PC의 JDK 17·사용자 캐시 경로를 지정해 통과했다. 테스트 범위는 아래 13절에 기록한다. macOS/Linux의 ./gradlew 실행은 이번 환경에서 검증하지 않았다.
+
+### 9.4 Spring 실행 — bootRun·HTTP 직접 검증 예정
+
+backend 디렉터리에서 실행한다.
+
+```powershell
+.\gradlew.bat bootRun
+```
+
+설정상 서버는 http://localhost:8080 이다. 이전 검증은 컨텍스트 테스트 시작까지이며, 이 명령을 통한 지속 서버 실행·브라우저 연동은 별도 검증 대상이다. 현재 /books는 Service와 연결돼 200/201/204를 반환하도록 구현됐다. 실제 HTTP 성공·오류 실측은 미완료다.
+
+### 9.5 H2 Console — 접속·수동 확인 예정
+
+| 항목 | 설정 기준 안내 |
+|---|---|
+| URL | http://localhost:8080/h2-console |
+| JDBC URL | jdbc:h2:mem:bookdb |
+| 계정·비밀번호 | backend/src/main/resources/application.yaml의 로컬 설정 확인. 실제 값은 문서에 복사하지 않음 |
+| 데이터 수명 | In-memory. 재시작 후 데이터 영구 보존 안 됨 |
+| JPA 스키마 | ddl-auto:update. V1.0은 현재 update 유지로 확정, 교안 create 예시와 구분 |
+
+콘솔 활성화와 JPA 시작은 이전 로그에서 확인했지만 브라우저 로그인·수동 데이터 조회는 검증하지 않았다. 자세한 현재 설정은 [application.yaml](backend/src/main/resources/application.yaml)을 따른다.
+
+### 9.6 기존 4차 Node 모드 — 비교·회귀 확인용
+
+Spring 기능을 검증하는 경로가 아니라 기존 구현을 비교하는 경로다. frontend에서 실행하며, 현재 구조에서의 재실행은 검증 예정이다.
+
+```bash
+cd frontend
+npm start
+```
+
+다른 터미널에서 frontend의 npm run dev를 실행하고 VITE_API_URL은 http://localhost:3000으로 설정한다. Node 저장 파일은 frontend/db.json이며 데이터가 실제로 변경될 수 있으므로 기존 자료를 임의 테스트로 덮어쓰지 않는다.
+
+| 기존 Node 환경변수 | 용도·주의 |
+|---|---|
+| MASTER_PASSWORD | 기존 도서 수정·삭제 및 관리자 로그인. 로컬 설정, 최소 11자 |
+| ADMIN_SESSION_SECRET | 기존 세션 서명 비밀값, 32바이트 이상. 저장소·클라이언트 노출 금지 |
+| ADMIN_ALLOWED_ORIGINS | 실제 프론트 출처를 쉼표로 지정. 기존 Node의 출처 검사에 사용 |
+| ADMIN_SESSION_TTL_SECONDS | 기존 관리자 세션 수명, 기본 3600초 |
+| VITE_API_URL | 프론트 공개 API 기본 주소, Node/Spring 모드 구분 |
+
+형식은 [frontend/.env.example](frontend/.env.example)을 참고하되 예시 비밀값을 그대로 사용하지 않는다. Node는 실행 디렉터리의 dotenv를 사용하며 Spring은 이 파일을 자동으로 읽는 구현이 아니다. 현재 Spring에는 마스터 비밀번호·관리자 세션 환경변수를 연결한 코드가 없다.
+
+JSON Server CLI만 직접 실행하면 server.cjs의 인증·댓글·분류·큰 본문 처리 등이 적용되지 않는다. 레거시 확인에도 npm start 또는 node server.cjs를 사용한다.
+
+### 9.7 API Key
+
+기존 AI 표지 화면에서 사용자가 Key를 직접 입력하는 방식을 유지한다. 실제 Key를 코드·README·스크린샷·VITE_ 변수·Git에 넣지 않는다. 이미지 생성 Key와 도서 등록 요청의 장르 분류 Key 흐름을 구분하고, 후자는 현재 Node에서 요청 동안만 사용한다. Spring의 장르 분류 이전과 유료 API 실호출 검증은 아직 미완료다.
+
+## 10. 주요 구현 기능
+
+아래 '구현 완료'는 해당 계층 코드 기준이며 HTTP·E2E 완료를 뜻하지 않는다.
+
+| 기능/계층 | 구분 | 확인 내용 |
 |---|---|---|
-| `id` | String | 도서 고유 ID (서버가 생성) |
-| `title` | String | 도서 제목 |
-| `author` | String | 저자 |
-| `content` | String | 도서 내용 |
-| `coverImageUrl` | String | AI 표지 이미지 Data URL, 없으면 빈 문자열 |
-| `isFavorite` | Boolean | 즐겨찾기 여부 (`true` / `false`) |
-| `genre` | String | 도서 분야(허용된 17개 항목 중 하나) |
-| `createdAt` | String | 등록 시각 (ISO 문자열) |
-| `updatedAt` | String | 수정 시각 (ISO 문자열) |
-| `passwordHash` | String | 신규 등록 시 서버가 생성하는 bcrypt 해시 (저장용, GET 응답에서 제외) |
-| `comments` | Array | 도서별 익명 댓글 목록; 미등록 도서는 조회 시 빈 배열 반환 |
+| 목록·상세·등록·수정·삭제 화면 | 기존 프론트엔드 기능 | 기존 Node 연동 코드. Spring 연결은 대기 |
+| 검색·분야/표지/즐겨찾기 필터·정렬·페이지네이션 | 기존 프론트엔드 기능 | 기존 화면 및 상태 처리 유지 |
+| AI 표지 3장 생성·선택·재생성 | 기존 프론트엔드 기능 | 외부 API 호출 코드 있음. 5차 저장 E2E 미검증 |
+| Book Entity·Repository | 신규 백엔드 구현 완료 | 타입·컬럼·JPA UUID·String Repository·H2 초기화 확인 |
+| BookService CRUD·사용자 예외·트랜잭션 | 신규 백엔드 구현 완료 | Mock 단위 테스트 9개 통과 |
+| Controller 기본 API 5종 | 신규 백엔드 코드 구현 | Service 연결, 코드상 GET/PATCH 200·POST 201·DELETE 204. HTTP 미검증 |
+| CORS·전역 예외·입력 검증 | 신규 백엔드 코드 구현 | localhost:5173·PATCH 허용, status/message/errors 처리, POST @Valid. 브라우저/HTTP 및 PATCH 오류 매핑 미검증 |
+| 실제 React↔Spring CRUD·표지 저장 | 연동 대기 | 성공 HTTP·대용량·화면 검증 필요 |
+| 도서 인증·즐겨찾기·익명 댓글·관리자·통계·분류 | 구현 예정 | V1.0 범위 확정, Spring 이전 미완료. 댓글 삭제는 관리자 전용 |
+| COMMENTS·FK·댓글 종속 삭제 | 구현 예정 | ERD V1.0 확정 구조, 아직 코드 없음 |
 
-### 댓글 데이터 구조
+기존 상세의 열람 버튼은 disabled이며 실제 전자책 열람 기능은 없다. 기존 댓글은 공개 익명 삭제지만, 승인된 V1.0은 삭제를 관리자 전용으로 변경한다. 기존 프론트엔드의 권한 UI·credentials·헤더 수정은 아직 미완료다.
 
-댓글은 별도 최상위 리소스가 아니라 각 도서의 `comments` 배열에 저장됩니다.
+## 11. 주요 실행 화면
 
-```json
-{
-  "comments": [
-    {
-      "id": "댓글별 UUID",
-      "author": "익명 사용자",
-      "content": "재미있게 읽었습니다.",
-      "createdAt": "2026-11-24T00:00:00.000Z"
-    }
-  ]
-}
-```
+### 11.1 5차 연동 화면 — 추가 예정
 
-댓글 입력은 공백을 제외한 내용이 있어야 하며, 최대 500자까지 허용됩니다. 현재 구현은 **회원별 댓글 작성자 인증 없이** 댓글을 등록·삭제하는 방식입니다.
+| 추가할 화면 | 필요한 확인 | 현재 상태 |
+|---|---|---|
+| 신규 Backend의 목록·상세 | 200 JSON·빈 목록·오류 표시 | 이미지 추가 예정 |
+| 등록·수정·삭제 | 201/200/204·검증/404 | 이미지 추가 예정 |
+| AI 표지 저장·표시 | 실제 최대 이미지 저장·목록/상세 표시 | 이미지 추가 예정 |
+| H2 Console | BOOKS 컬럼·저장 데이터·스키마 확인 | 이미지 추가 예정 |
+| 단계별 확장 기능 | 인증·즐겨찾기·댓글·관리자 | 구현·연동 후 추가 예정 |
 
-## 7. API 명세
+### 11.2 기존 4차 화면 기록 — 5차 성공 증거 아님
 
-**Base URL:** `http://localhost:3000`
+| 기존 화면 | 기록 이미지 |
+|---|---|
+| 도서 목록 | [01-book-catalog.png](docs/01-book-catalog.png) |
+| 도서 상세 | [02-book-detail.png](docs/02-book-detail.png) |
+| 도서 등록 | [03-book-create.png](docs/03-book-create.png) |
+| AI 표지 선택 | [04-ai-cover-selection.png](docs/04-ai-cover-selection.png) |
+| 도서 수정 | [05-book-edit.png](docs/05-book-edit.png) |
+| 관리자 로그인 | [06-admin-login.png](docs/06-admin-login.png) |
+| 관리자 대시보드 | [07-admin-dashboard.png](docs/07-admin-dashboard.png) |
 
-| 기능 | HTTP | Endpoint | 요청 또는 인증 |
+기존 검증 체크리스트는 [보관본](docs/archive/README-mini4.md)에 그대로 남기되 이번 신규 백엔드 검증 결과로 승계하지 않는다.
+
+## 12. 일차별 개발 과정
+
+교안의 미션 1~8 번호와 PM의 M1~M5는 다른 체계다. 현재는 **1일차**이며 2~4일차 표는 목표다. 일부 Service 구현을 선행했다고 해당 일차 전체를 완료 처리하지 않는다.
+
+### 1일차 — 미션 1·2, 현재 기록
+
+| 작업 | 현황 |
+|---|---|
+| 6인 역할 분담 | 6인 역할·담당자 표 작성 |
+| 기존 frontend/db.json·fetch 분석 | 기존 분석 완료, 개인 보고서는 저장소 외부 관리 |
+| ERD·API | ERD/API V1.0 개발 기준 확정·범위/보안 정책 PM 승인 완료. 실제 구현 인수 검증 대기 |
+| 폴더 분리 | frontend·backend 분리 확인 |
+| 공통 프로젝트 | com.aivle.bookapp·Gradle·JPA/H2 설정 확인 |
+| Entity·Repository | 구현·컴파일·컨텍스트 및 실제 Repository CRUD 테스트 확인 |
+| Service | 기본 CRUD·예외·트랜잭션·Mock 테스트 선행 구현 |
+| Controller | 기본 5종 Service 연결, POST 검증 코드 완료. HTTP 미검증 |
+| CORS·환경설정 | 8080·H2 mem·콘솔, localhost:5173 CORS(PATCH 포함) 코드 완료. 브라우저 검증 대기, V1.0 mem/update 유지 확정 |
+| GitHub 통합 | Domain/Service/Controller PR 병합 이력 확인, 최신 기준 3cef30a |
+| README | V0.1 제작 |
+
+### 2~4일차 — 예정 목표
+
+| 일차 | 교안 미션 | 목표 | 현재 선행분/남은 일 |
 |---|---|---|---|
-| 도서 목록 | GET | `/books` | 전체 도서 조회 |
-| 도서 상세 | GET | `/books/:id` | ID로 조회 |
-| 도서 등록 | POST | `/books` | 본문에 도서 정보와 `password`(8자 이상) |
-| 도서 수정 전 인증 | POST | `/books/:id/verify` | 본문에 `{ "password": "..." }` |
-| 도서 수정 | PATCH | `/books/:id` | `X-Book-Password` 헤더 필요 |
-| 도서 삭제 | DELETE | `/books/:id` | `X-Book-Password` 헤더 필요 |
-| 즐겨찾기 전환 | PATCH | `/books/:id/favorite` | 서버에서 `isFavorite` 반전 |
-| AI 표지 저장 | PATCH | `/books/:id` | 수정 인증 후 `coverImageUrl` 업데이트 |
-| 도서 댓글 조회 | GET | `/books/:id/comments` | 해당 도서의 댓글 목록 반환 |
-| 도서 댓글 등록 | POST | `/books/:id/comments` | 본문 `{ "content": "댓글 내용" }`; 최대 500자 |
-| 도서 댓글 삭제 | DELETE | `/books/:id/comments/:commentId` | 해당 댓글 삭제 |
+| 2일차 | 3: Repository·조회 Service·GET 2종 | 실제 데이터 조회·H2 확인·React 1차 연동 | Controller 연결·Repository 실제 CRUD 테스트 통과. HTTP·H2 콘솔·React 미검증 |
+| 2일차 | 4: POST/PATCH/DELETE·검증 | 기본 CUD·부분 수정·@Valid 및 풀스택 검증 | CUD 연결·POST 검증 선행 구현. PATCH 검증·author/genre 확정 규격·HTTP 연동 대기 |
+| 3일차 | 5: 사용자 예외·트랜잭션 | 없음 예외·CUD 원자성·조회 readOnly | 코드 일부 선행 구현. 실제 롤백 검증 대기 |
+| 3일차 | 6: 전역 예외 처리 | 400/404 등 공통 오류·클라이언트 확인 | 전역 400/401/403/404/500 코드 구현. HTTP 검증·PATCH 예외 보완 대기 |
+| 4일차 | 7: AI 표지 흐름 | 브라우저 생성→PATCH→H2→화면 표시 E2E | TEXT·표지 Service는 있음. 큰 이미지 JPA/API·표시 대기 |
+| 4일차 | 8: 최종 마무리·발표 | README 갱신·시연·PPT·제출물 | 예정. 교안은 조별 5분 발표·소스/보고서/README 제출 안내 |
 
-### API 처리 원칙
+1일차 미션 1·2의 분석·문서 초안·공통 계층 골격·CORS 코드·컴파일 항목은 작성/구현됐다. ERD/API의 설계 확정 및 H2 mem/update 유지 결정은 완료했다. 실제 실행·CORS·화면 연동 검증이 남아 이를 포함한 최종 인수 완료로 표시하지 않는다. 미션 3~6의 CRUD·검증·전역 예외 코드는 선행 구현됐지만 각 미션의 HTTP·화면·롤백 검증은 남아 있다.
 
-- **GET**: 도서 조회 결과에서 비밀번호 관련 필드를 제거합니다.
-- **POST**: 비밀번호를 평문으로 DB에 저장하지 않고 bcrypt 해시로 변환합니다.
-- **PATCH/DELETE**: 도서 비밀번호 또는 관리자 마스터 비밀번호가 틀리면 서버가 요청을 거부합니다.
-- **PATCH `/books/:id/favorite`**: 별도 즐겨찾기 엔드포인트로 동작합니다. 현재 코드에서는 비밀번호 인증이 필요하지 않습니다.
-- **AI 표지**: 이미지 3개 중 1개를 선택한 후 등록 또는 수정 시 `coverImageUrl`로 저장합니다. 이미지를 재생성할 때 기존 생성 이력을 서버에 모두 저장하는 기능은 없습니다.
-- **댓글**: 도서별로 저장되며 익명 사용자로 표시됩니다. 댓글 등록·삭제에는 현재 별도의 비밀번호 확인이 없습니다. 댓글 입력은 500자 이하로 제한합니다.
+각 일차 종료 시 담당자·기준 커밋·검증 결과·이슈·산출물 링크를 갱신한다. 예정 작업을 완료 체크로 바꾸려면 실제 증거를 함께 남긴다.
 
-## 8. UI 화면 및 컴포넌트 구성
+## 13. 테스트 및 검증
 
-| 화면/구성 | 역할 | 관련 파일 |
+| 검증 | 기준/범위 | 결과 |
 |---|---|---|
-| 도서 목록 | 테이블, 검색·분야/표지 필터·정렬, 즐겨찾기, 10권 단위 페이지네이션, 미리보기 | `BookCatalog.jsx`, `BookCard.jsx`, `BookCover.jsx` |
-| 도서 상세 | 도서 정보·수정일, 표지 하트 즐겨찾기, 더보기 메뉴의 수정·삭제/비밀번호 확인, 큰 표지 보기, 익명 댓글 | `BookDetail.jsx` |
-| 도서 등록 | 도서 입력·분야 분류, 비밀번호 설정·확인, AI 표지 선택 | `BookCreate.jsx` |
-| 도서 수정 | 기존 정보 변경, AI 표지 재생성·선택 | `BookEdit.jsx` |
-| AI 표지 생성 | 모델·품질 선택, 3장 생성, 결과/오류 표시 | `AICoverGenerator.jsx` |
-| 공통 레이아웃 | 헤더·내비게이션·작업 영역 | `Header.jsx`, `Sidebar.jsx`, `MainLayout.jsx` |
-| API 및 화면 전환 | React 상태, GET/POST/PATCH/DELETE 연결 | `App.jsx` |
-| 관리자 로그인/대시보드 | 인증, 세션 상태, 도서 통계 확인 | `AdminLogin.jsx`, `AdminDashboard.jsx`, `admin-api.js`, `admin-auth.cjs`, `admin-stats.cjs` |
-| 도서 분야 | 허용된 분야 상수 및 서버 자동 분류 연동 | `genres.js`, `genreClassifier.cjs` |
-
-### 상세 화면의 제한 사항
-
-- 도서 상세의 `열람` 버튼은 현재 `disabled` 상태로, 실제 전자책 열람 기능은 연결되지 않았습니다.
-- 댓글은 익명으로 작성되며 현재 댓글 작성자 본인 확인 기능은 없습니다.
-
-### 조회 상태 안내
-
-- 목록 로딩: 불러오는 중 안내
-- 목록 오류: 실패 메시지 및 **다시 시도** 버튼
-- 빈 목록: 첫 도서 등록 유도
-- 검색·필터 결과 없음: 조건에 맞는 도서가 없다는 메시지
-- 상세 조회: 로딩·실패 안내
-- 댓글: 댓글 없음 안내, 조회 실패 메시지, 등록·삭제 요청 결과 처리
-
-## 9. 기존 실행 및 검증 기록
-
-- [V] `npm install` 및 필요 패키지 설치 확인
-- [V] `.env`에 `MASTER_PASSWORD` 설정 (Git에 업로드 금지)
-- [V] `node server.cjs` 실행 및 `GET /books` 확인
-- [V] `npm run dev` 실행 및 UI 접속
-- [V] 도서 등록 → 목록/상세 조회 정상 동작 확인
-- [V] 올바른 도서 비밀번호로 수정·삭제 확인
-- [V] 잘못된 비밀번호로 수정·삭제가 거부되는지 확인
-- [V] 관리자 마스터 비밀번호로 수정·삭제 확인
-- [V] 즐겨찾기·검색·필터·정렬 동작 확인
-- [V] AI 표지 생성·선택·등록·재생성·저장 확인
-- [V] 정상 도서 목록 조회 확인 (로컬 개발 서버)
-- [V] 목록 조회 중 로딩 안내 표시 확인 (네트워크 속도 제한 테스트)
-- [V] 서버 미연결 시 오류 안내 표시 확인
-- [V] `books: []`일 때 빈 목록 안내 표시 확인 (테스트 후 데이터 복구)
-- [V] 상세 조회의 로딩·실패 상태까지 최종 검증
-- [V] API 응답에 따른 재시도 동작 및 브라우저별 표시 검증
-- [V] 도서 상세에서 표지 하트로 즐겨찾기 설정·해제 확인
-- [V] 더보기(`···`) 메뉴에서 수정·삭제 진입 및 비밀번호 인증 확인
-- [V] 표지 이미지를 상세 화면에서 크게 볼 수 있는지 확인
-- [V] 댓글이 없는 도서의 빈 댓글 안내 확인
-- [V] 댓글 등록 후 목록 반영 및 새로고침 후 `db.json` 저장 유지 확인
-- [V] 500자 초과 댓글 및 공백 댓글 입력이 거부되는지 확인
-- [V] 댓글 삭제 후 목록과 `db.json`에서 제거되는지 확인
-- [V] 관리자 로그인·대시보드, 도서 분야 자동 분류를 포함한 최종 E2E 검증
+| Gradle 컴파일 | backend 3cef30a, compileJava·compileTestJava | 성공 |
+| Service Mockito | 같은 커밋, 목록/빈 목록/상세/없음/등록/제목 PATCH/표지/삭제/없는 삭제 | 9개 통과 |
+| Spring 컨텍스트 | 같은 커밋, 실제 Spring·JPA/H2 초기화 및 BOOKS 생성 | 1개 통과 |
+| 별도 H2 대용량 표지 | Java 17·H2 2.5.252, 별도 메모리 DB에서 3,731,766자 TEXT/CLOB 저장·조회 | 원문 일치·밀리초 시점 보존 통과 |
+| Repository 통합·Bean Validation | 같은 커밋, 별도 mem:bookdb_test/create-drop. CRUD·UUID·false/시각 callback·등록일 보존·수정일 비감소·필수/길이/정상/잘못된 저장 | 5개 통과. Service 롤백 원자성은 미검증 |
+| 실제 JPA 대용량 이미지 | 현재 Entity·Repository와 HTTP 본문·응답 | 미완료 |
+| HTTP API·CORS·보안·React E2E | 신규 Spring 성공·오류 및 확장 API | 미완료 |
+| Frontend 이동 후 설치·실행 | frontend 디렉터리 기준 | 재검증 예정 |
+| 문서·아키텍처 XML·PNG | 이번 V0.1의 상대경로·구조·가독성 | 제작 후 검사, 앱 직접 열기/내보내기는 미검증 |
+| ERD/API V1.0 문서 검수 | 상대경로·JSON 예시 14개·ERD 3페이지 XML 참조·PNG 3장 시각 확인 | 통과. Draw.io 앱 직접 열기/내보내기는 미검증 |
 
 
-## 10. 팀원별 R&R
+직전 최신 코드 검수(3cef30a): BUILD SUCCESSFUL(29초), 총 15개 테스트, 실패·오류·건너뜀 0. 테스트 결과 XML과 HTML은 backend/build의 로컬 빌드 산출물로 확인했으며 별도 검증 보고서는 생성하지 않았다. 대용량 검증 방법과 한계: [ERD.md](docs/ERD.md).
 
-| 담당자 | 운영 역할 | 기술 역할 |
+## 14. 트러블슈팅
+
+| 항목 | 확인한 사실 | 상태·다음 조치 |
 |---|---|---|
-| 배준현 | 조장 | PM·기획 |
-| 이한용 | 발표자 | 발표·문서 |
-| 김지형 | 서기 | OpenAI 연동 |
-| 유한솔 | PPT 제작자 | UI·레이아웃 |
-| 심규현 | 검토 담당자 | CRUD 연동 |
-| 한혜원 | 타임키퍼 | 스타일링·QA |
+| 폴더 이동 | 기존 frontend를 frontend/로 옮김 | 구조 반영 완료. 루트 npm 안내는 새 경로로 정정, 실제 설치·연동 재검증 필요 |
+| Entity·Service 호환 | ID String 등으로 Service/테스트 수정, 컴파일·Mock 테스트 통과 | 타입 정렬 확인. findAll/findById/create/update/delete로 통일·연결 완료 |
+| 날짜 정밀도 | 초기 ERD 후보 3과 실제 생성 DDL 6이 달랐음 | V1.0 TIMESTAMP(6)·UTC 소수초 6자리 Z 확정. 실제 HTTP 직렬화 검증 대기 |
+| PATCH 필드 차이 | Service는 제목·본문·표지만, UI는 저자·분야도 전송 | 미해결. V1.0 확정 5필드·null/presence 규칙에 맞춰 Service/Controller 수정 필요 |
+| Base64 크기 | 기존 최대 3,731,766자, 일반 짧은 VARCHAR로 처리하면 부족 | TEXT 매핑 및 별도 H2 검사 확인. 실제 JPA/API 대용량 검사 대기 |
+| adminRequest import | App.jsx에 호출은 있으나 import 누락 | 미해결. AI/Frontend 담당 확인 |
+| .gitignore 표식 | `<<<<<<< HEAD` 잔여 | 미해결. PM/통합 확인. Git 미해결 충돌 상태와 구분 |
+| Gradle 캐시 권한 | 기본 `C:\.gradle` 잠금 디렉터리 생성 실패 | 기존 검증은 실제 사용자 캐시를 명시해 통과. 소스 컴파일 오류와 구분 |
+| CORS·전역 오류 | 설정 및 전역 핸들러 구현, localhost:5173만 허용 | 코드 반영 완료·HTTP 미검증. 5174/127.0.0.1 정책과 PATCH 검증 위반의 일반 500 처리 보완 필요 |
 
----
 
-## 11. 주요 화면 미리보기
+## 15. 배포 및 향후 개선
 
-### 11.1 도서 목록
+| 구분 | 현재 기록 |
+|---|---|
+| 4차 배포 경험 | 프론트 Vercel·Node 백엔드 Render 사용 이력. 현재 운영 URL·가용성은 이번 작업에서 확인하지 않음 |
+| 4차 저장 제약 | Render 무료 환경의 db.json은 재배포/재시작 시 보존 제약이 있었음 |
+| 5차 배포 | Spring Boot 배포 대상·설정·URL 미확정, 배포 완료로 표시하지 않음 |
+| 5차 데이터 지속성 | 현재 H2 In-memory. 영속성·배포 데이터 정책은 팀 검토 필요 |
 
-제목·저자 검색, 표지 유무/즐겨찾기·도서 분야 필터, 정렬, 즐겨찾기, 페이지네이션이 보이는 화면입니다.
+우선순위는 실제 CRUD·오류·CORS·표지 연동 검증 및 PATCH 검증 보완 → V1.0에 포함된 추가 기능 이전이다. 그 후 기존 ID 19권 이전·인증·댓글 무결성·시연·문서와 제출물을 정리한다. 회원·새 저장소·추가 API를 이 README에서 임의 도입하지 않는다.
 
-![도서 목록 및 검색·필터·페이지네이션](docs/01-book-catalog.png)
+### V0.1 갱신 체크리스트
 
-### 11.2 도서 상세
-
-도서 표지와 제목·저자·내용, **최종 수정일**, 표지 하트 즐겨찾기, **더보기(···) 메뉴**가 보이는 화면입니다. 수정·삭제 기능은 더보기 메뉴 안에 있습니다.
-
-![도서 상세 및 수정일](docs/02-book-detail.png)
-
-### 11.3 도서 등록 및 AI 표지 생성
-
-도서 제목·저자·내용·분야·비밀번호 입력 폼과 AI 표지 생성 영역을 보여줍니다.
-
-![도서 등록 화면](docs/03-book-create.png)
-
-![AI 표지 3장 생성 및 선택](docs/04-ai-cover-selection.png)
-
-### 11.4 도서 수정 및 표지 재생성
-
-비밀번호 확인 후 진입한 수정 화면과 현재 표지·표지 재생성 영역을 보여줍니다.
-
-![도서 정보 수정 및 AI 표지 교체](docs/05-book-edit.png)
-
-### 11.5 관리자 화면
-
-관리자 로그인 화면과 통계 대시보드(등록 도서 수·표지 보유 현황·요일/분야별 분포·최근 등록 도서)를 보여줍니다.
-
-![관리자 인증 화면](docs/06-admin-login.png)
-
-![관리자 대시보드](docs/07-admin-dashboard.png)
+- 5차 역할별 진행 현황·R&R 지속 갱신
+- 기준 커밋·HTTP 실측 결과·확장 미구현 기능 갱신
+- ERD/API V1.0과 실제 구현 차이·인수 검증 결과 기록
+- 실행 방법·HTTP·프론트·Postman·H2 콘솔 확인 결과
+- 검증 범위가 명시된 테스트·스크린샷·트러블슈팅 기록
+- 2~4일차 진행 결과·발표·배포·최종 제출물 링크
