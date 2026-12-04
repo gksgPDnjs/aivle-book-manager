@@ -9,8 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.UUID;
-import java.time.OffsetDateTime;
 
 @Service
 @RequiredArgsConstructor
@@ -19,35 +17,26 @@ public class BookService {
 
     private final BookRepository bookRepository;
 
-    // BOOK-01: 전체 도서 조회
+    // 전체 도서 조회
     public List<Book> getAllBooks() {
         return bookRepository.findAll();
     }
 
-    // BOOK-02: 도서 상세 조회
+    // 개별 도서 조회
     public Book getBookById(String id) {
         return bookRepository.findById(id)
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
-    // BOOK-03: 신규 도서 등록
+    // 도서 등록
     @Transactional
     public Book createBook(Book book) {
-
-        book.setId(UUID.randomUUID().toString());
-
-        OffsetDateTime now = OffsetDateTime.now();
-
-        book.setCreatedAt(now);
-        book.setUpdatedAt(now);
-
         return bookRepository.save(book);
     }
 
-    // BOOK-04: 도서 부분 수정
+    // 도서 부분 수정
     @Transactional
     public Book updateBook(String id, Book request) {
-
         Book book = getBookById(id);
 
         if (request.getTitle() != null) {
@@ -62,17 +51,13 @@ public class BookService {
             book.setCoverImageUrl(request.getCoverImageUrl());
         }
 
-        book.setUpdatedAt(OffsetDateTime.now());
-
         return bookRepository.save(book);
     }
 
-    // BOOK-05: 도서 삭제
+    // 도서 삭제
     @Transactional
     public void deleteBook(String id) {
-
         Book book = getBookById(id);
-
         bookRepository.delete(book);
     }
 }

@@ -80,14 +80,16 @@ class BookServiceTest {
         Book book = new Book();
         book.setTitle("테스트 도서");
         book.setContent("테스트 내용");
+        book.setAuthor("테스트 저자");
 
         when(bookRepository.save(book)).thenReturn(book);
 
         Book result = bookService.createBook(book);
 
-        assertNotNull(result.getId());
-        assertNotNull(result.getCreatedAt());
-        assertNotNull(result.getUpdatedAt());
+        assertSame(book, result);
+        assertEquals("테스트 도서", result.getTitle());
+        assertEquals("테스트 내용", result.getContent());
+        assertEquals("테스트 저자", result.getAuthor());
 
         verify(bookRepository).save(book);
     }
@@ -99,6 +101,7 @@ class BookServiceTest {
         book.setId("test-id");
         book.setTitle("기존 제목");
         book.setContent("기존 내용");
+        book.setAuthor("기존 저자");
         book.setCreatedAt(OffsetDateTime.now());
 
         var createdAt = book.getCreatedAt();
@@ -115,9 +118,11 @@ class BookServiceTest {
 
         assertEquals("수정된 제목", result.getTitle());
         assertEquals("기존 내용", result.getContent());
+        assertEquals("기존 저자", result.getAuthor());
         assertEquals("test-id", result.getId());
         assertEquals(createdAt, result.getCreatedAt());
-        assertNotNull(result.getUpdatedAt());
+
+        verify(bookRepository).save(book);
     }
 
     // 7. AI 표지 이미지 수정
@@ -141,6 +146,8 @@ class BookServiceTest {
         assertEquals("기존 내용", result.getContent());
         assertEquals("https://example.com/cover.png",
                 result.getCoverImageUrl());
+
+        verify(bookRepository).save(book);
     }
 
     // 8. 도서 삭제
