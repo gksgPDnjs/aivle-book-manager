@@ -1,5 +1,6 @@
 package com.aivle.bookapp.exception;
 
+ import lombok.extern.slf4j.Slf4j;
  import org.springframework.http.HttpStatus;
  import org.springframework.http.ResponseEntity;
  import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,6 +13,7 @@ package com.aivle.bookapp.exception;
  import java.util.LinkedHashMap;
  import java.util.Map;
 
+ @Slf4j
  @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -26,17 +28,17 @@ public class GlobalExceptionHandler {
      @ExceptionHandler(MethodArgumentNotValidException.class)
      public ResponseEntity<Map<String, Object>> handleValidation(MethodArgumentNotValidException e) {
          // 필드별 메시지 수집 (같은 필드에 여러 오류가 있으면 첫 번째만 사용)
-         Map<String, String> errors = new LinkedHashMap<>();
-         for (FieldError fe : e.getBindingResult().getFieldErrors()) {
-             errors.putIfAbsent(fe.getField(), fe.getDefaultMessage());
+         Map<String, String> fielderrors = new LinkedHashMap<>();
+         for (FieldError error : e.getBindingResult().getFieldErrors()) {
+             fielderrors.putIfAbsent(error.getField(), error.getDefaultMessage());
          }
 
-         String message = errors.isEmpty()
+         String message = fielderrors.isEmpty()
                  ? "입력값이 올바르지 않습니다."
-                 : String.join("\n", errors.values());
+                 : String.join("\n", fielderrors.values());
 
          return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                 .body(Map.of("status", 400, "message", message, "errors", errors));
+                 .body(Map.of("status", 400, "message", message, "errors", fielderrors));
      }
 
      // 본문 형식 오류
@@ -72,6 +74,7 @@ public class GlobalExceptionHandler {
      // 그외 모든 오류 예외처리
      @ExceptionHandler(Exception.class)
      public ResponseEntity<Map<String, Object>> handleUnexpected(Exception e) {
+        log.error("500 error", e);
          return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                  .body(Map.of("status", 500, "message", "서버 내부 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."));
      }
