@@ -1,6 +1,8 @@
 package com.aivle.bookapp.domain;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -24,10 +26,13 @@ public class Book {
     private String id;
 
     // 도서 제목
+    @NotBlank(message = "도서 제목은 필수입니다.")
+    @Size(max = 200, message = "제목은 200자 이하여야 합니다.")
     @Column(nullable = false, length = 200)
     private String title;
 
     // 도서 본문
+    @NotBlank(message = "도서 본문은 필수입니다.")
     @Column(nullable = false, columnDefinition = "TEXT")
     private String content;
 
@@ -44,10 +49,13 @@ public class Book {
     private OffsetDateTime updatedAt;
 
     // 도서 저자
+    @NotBlank(message = "도서 저자는 필수입니다.")
+    @Size(max = 100, message = "저자는 100자 이하여야 합니다.")
     @Column(nullable = false, length = 100)
     private String author;
 
     // 도서 분야
+    @Size(max = 50, message = "장르는 50자 이하여야 합니다.")
     @Column(length = 50)
     private String genre;
 
