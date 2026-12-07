@@ -1,0 +1,285 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" version="24.7.17" type="device">
+  <diagram id="conceptual-erd" name="Conceptual ERD">
+    <mxGraphModel dx="2240" dy="1120" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="850" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="conceptual-erd-v1" value="작가의 산책  |  Conceptual ERD  |  V1.0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=38;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="30" width="2120" height="70" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v3" value="BOOKS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=34;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="500" y="445" width="290" height="110" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v4" value="COMMENTS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=30;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1640" y="445" width="300" height="110" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v5" value="has" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=30;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;rhombus;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1170" y="430" width="150" height="140" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e6" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v3" target="conceptual-erd-v5">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e7" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v5" target="conceptual-erd-v4">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v8" value="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=31;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="820" y="435" width="80" height="55" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v9" value="0..N" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=31;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1495" y="435" width="120" height="55" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v10" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="235" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e11" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v10" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v12" value="title" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="235" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e13" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v12" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v14" value="author" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="505" y="235" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e15" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v14" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v16" value="content" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="730" y="235" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e17" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v16" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v18" value="cover_image_url" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="955" y="235" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e19" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v18" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v20" value="genre" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="55" y="690" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e21" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v20" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v22" value="is_favorite" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="280" y="690" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e23" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v22" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v24" value="password_hash" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="505" y="690" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e25" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v24" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v26" value="created_at" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="730" y="690" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e27" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v26" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v28" value="updated_at" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="955" y="690" width="212" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e29" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v28" target="conceptual-erd-v3">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v30" value="id" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=24;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;fontStyle=5;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1510" y="235" width="220" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e31" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v30" target="conceptual-erd-v4">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v32" value="author" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=24;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1910" y="235" width="220" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e33" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v32" target="conceptual-erd-v4">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v34" value="content" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=24;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1510" y="690" width="220" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e35" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v34" target="conceptual-erd-v4">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="conceptual-erd-v36" value="created_at" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8fbff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=24;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;ellipse;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1910" y="690" width="220" height="85" />
+        </mxCell>
+        <mxCell id="conceptual-erd-e37" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=none;endArrow=none;startFill=0;endFill=0;" edge="1" parent="1" source="conceptual-erd-v36" target="conceptual-erd-v4">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="logical-erd" name="Logical ERD">
+    <mxGraphModel dx="2240" dy="1260" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2240" pageHeight="1010" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="logical-erd-v1" value="작가의 산책  |  Logical ERD  |  V1.0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=38;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="30" width="2120" height="70" />
+        </mxCell>
+        <mxCell id="logical-erd-v3" value="BOOKS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=30;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="260" width="755" height="64" />
+        </mxCell>
+        <mxCell id="logical-erd-v4" value="키 / 컬럼                         논리 도메인 / NULL / 기본값" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f3f7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="324" width="755" height="46" />
+        </mxCell>
+        <mxCell id="logical-erd-v5" value="PK  id                         문자열 식별자 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef4ff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="370" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v6" value="title                             문자열 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="426" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v7" value="author                         문자열 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="482" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v8" value="content                       대용량 문자열 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="538" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v9" value="cover_image_url       대용량 문자열 | NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="594" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v10" value="genre                           분야 문자열 | NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="650" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v11" value="is_favorite                 참/거짓 | NOT NULL | false" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="706" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v12" value="password_hash          bcrypt 문자열 | NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="762" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v13" value="created_at                  UTC 시점 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="818" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v14" value="updated_at                 UTC 시점 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="90" y="874" width="755" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v15" value="COMMENTS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=30;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="260" width="740" height="64" />
+        </mxCell>
+        <mxCell id="logical-erd-v16" value="키 / 컬럼                         논리 도메인 / NULL / 기본값" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f3f7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="324" width="740" height="46" />
+        </mxCell>
+        <mxCell id="logical-erd-v17" value="PK  id                         문자열 식별자 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef4ff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="370" width="740" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v18" value="FK  book_id                BOOKS.id 참조 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#edf8f1;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="426" width="740" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v19" value="author                         표시명 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="482" width="740" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v20" value="content                       문자열(최대 500자) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="538" width="740" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v21" value="created_at                  UTC 시점 | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="594" width="740" height="56" />
+        </mxCell>
+        <mxCell id="logical-erd-v22" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="845" y="500" width="1" height="1" />
+        </mxCell>
+        <mxCell id="logical-erd-v23" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1410" y="500" width="1" height="1" />
+        </mxCell>
+        <mxCell id="logical-erd-e24" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=18;endSize=18;startSize=18;endSize=18;" edge="1" parent="1" source="logical-erd-v22" target="logical-erd-v23">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="logical-erd-v25" value="1                           0..N" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=28;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="890" y="423" width="470" height="55" />
+        </mxCell>
+        <mxCell id="logical-erd-v26" value="book_id → BOOKS.id&lt;br&gt;UNIQUE 제약조건 미적용" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=22;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="880" y="550" width="490" height="120" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="physical-erd" name="Physical ERD">
+    <mxGraphModel dx="2440" dy="1420" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2440" pageHeight="1060" math="0" shadow="0" background="#ffffff">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="physical-erd-v1" value="작가의 산책  |  Physical ERD  |  V1.0" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=38;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="60" y="30" width="2320" height="70" />
+        </mxCell>
+        <mxCell id="physical-erd-v3" value="BOOKS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=30;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="270" width="945" height="64" />
+        </mxCell>
+        <mxCell id="physical-erd-v4" value="컬럼                                H2 자료형 / 제약" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f3f7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="334" width="945" height="46" />
+        </mxCell>
+        <mxCell id="physical-erd-v5" value="PK  id                         VARCHAR(36) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef4ff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="380" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v6" value="title                             VARCHAR(200) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="440" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v7" value="author                         VARCHAR(100) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="500" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v8" value="content                       TEXT | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="560" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v9" value="cover_image_url       TEXT | NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="620" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v10" value="genre                           VARCHAR(50) | NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="680" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v11" value="is_favorite                 BOOLEAN | NOT NULL | DEFAULT FALSE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="740" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v12" value="password_hash          VARCHAR(255) | NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="800" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v13" value="created_at                  TIMESTAMP(6) WITH TIME ZONE | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="860" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v14" value="updated_at                 TIMESTAMP(6) WITH TIME ZONE | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="80" y="920" width="945" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v15" value="COMMENTS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=30;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="270" width="885" height="64" />
+        </mxCell>
+        <mxCell id="physical-erd-v16" value="컬럼                                H2 자료형 / 제약" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f0f3f7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="334" width="885" height="46" />
+        </mxCell>
+        <mxCell id="physical-erd-v17" value="PK  id                         VARCHAR(36) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#eef4ff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="380" width="885" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v18" value="FK  book_id                VARCHAR(36) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#edf8f1;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="440" width="885" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v19" value="author                         VARCHAR(100) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="500" width="885" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v20" value="content                       VARCHAR(500) | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=21;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="560" width="885" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v21" value="created_at                  TIMESTAMP(6) WITH TIME ZONE | NOT NULL" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=left;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="620" width="885" height="60" />
+        </mxCell>
+        <mxCell id="physical-erd-v22" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1025" y="520" width="1" height="1" />
+        </mxCell>
+        <mxCell id="physical-erd-v23" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1515" y="520" width="1" height="1" />
+        </mxCell>
+        <mxCell id="physical-erd-e24" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=2;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;startSize=18;endSize=18;startSize=18;endSize=18;" edge="1" parent="1" source="physical-erd-v22" target="physical-erd-v23">
+          <mxGeometry as="geometry" relative="1" />
+        </mxCell>
+        <mxCell id="physical-erd-v25" value="1                      0..N" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=28;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1070" y="445" width="400" height="55" />
+        </mxCell>
+        <mxCell id="physical-erd-v26" value="fk_comments_book&lt;br&gt;book_id → books.id&lt;br&gt;ON DELETE CASCADE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=22;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+          <mxGeometry as="geometry" x="1070" y="570" width="400" height="130" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
