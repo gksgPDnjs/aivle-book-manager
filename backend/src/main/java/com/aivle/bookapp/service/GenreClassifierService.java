@@ -13,7 +13,7 @@ import java.util.Map;
 public class GenreClassifierService {
 
     // 기존 Node.js 서버와 동일한 17개 분야
-    private static final List<String> GENRES = List.of(
+    public static final List<String> GENRES = List.of(
             "경제경영", "과학", "로맨스", "만화",
             "사회과학", "소설/시", "어린이", "에세이",
             "역사", "예술", "인문학", "자기계발",
