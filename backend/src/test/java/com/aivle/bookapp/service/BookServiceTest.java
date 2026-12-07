@@ -301,6 +301,34 @@ class BookServiceTest {
         verify(bookRepository, never()).delete(any(Book.class));
     }
 
+    // 9-4. 즐겨찾기 전환 (false → true → false)
+    @Test
+    void toggleFavoriteTest() {
+        Book book = new Book();
+        book.setIsFavorite(false);
+
+        when(bookRepository.findById("test-id"))
+                .thenReturn(Optional.of(book));
+        when(bookRepository.save(book)).thenReturn(book);
+
+        assertTrue(bookService.toggleFavorite("test-id").getIsFavorite());
+        assertFalse(bookService.toggleFavorite("test-id").getIsFavorite());
+    }
+
+    // 9-5. 없는 도서 즐겨찾기 → 404 예외
+    @Test
+    void toggleFavoriteNotFoundTest() {
+        when(bookRepository.findById("invalid-id"))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                BookNotFoundException.class,
+                () -> bookService.toggleFavorite("invalid-id")
+        );
+
+        verify(bookRepository, never()).save(any(Book.class));
+    }
+
     // 10. AI 도서 분야 자동 분류
     @Test
     void createWithAiGenreTest() {

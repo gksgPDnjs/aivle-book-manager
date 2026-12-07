@@ -77,6 +77,12 @@ public class BookController {
         return ResponseEntity.ok(BookResponse.from(bookService.update(id, password, request)));
     }
 
+    /** FAVORITE-01 즐겨찾기 전환 — 200 BookResponse / 404 (본문 없음, 비밀번호 불필요) */
+    @PatchMapping("/{id}/favorite")
+    public ResponseEntity<BookResponse> toggleFavorite(@PathVariable String id) {
+        return ResponseEntity.ok(BookResponse.from(bookService.toggleFavorite(id)));
+    }
+
     /** BOOK-05 도서 삭제 — 204 No Content / 403 / 404 (X-Book-Password 헤더 필수) */
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteBook(@PathVariable String id,

@@ -101,6 +101,14 @@ public class BookService {
         return bookRepository.save(book);
     }
 
+    // FAVORITE-01: 즐겨찾기 전환 (공개, 현재 상태 반전 + updatedAt 갱신)
+    @Transactional
+    public Book toggleFavorite(String id) {
+        Book book = findById(id);
+        book.setIsFavorite(!Boolean.TRUE.equals(book.getIsFavorite()));
+        return bookRepository.save(book);
+    }
+
     // BOOK-05: 도서 삭제 (도서 존재(404) → 비밀번호(403) → 삭제)
     @Transactional
     public void delete(String id, String password) {
