@@ -1,6 +1,9 @@
 package com.aivle.bookapp.controller;
 
-import com.aivle.bookapp.domain.Book;
+import com.aivle.bookapp.dto.BookCreateRequest;
+import com.aivle.bookapp.dto.BookResponse;
+import com.aivle.bookapp.dto.BookUpdateRequest;
+import com.aivle.bookapp.dto.BookVerifyRequest;
 import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,52 +15,73 @@ import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 도서 REST API (API 명세서 BOOK-01 ~ BOOK-05)
+ * 요청은 DTO 로 받고, 응답은 BookResponse 로 변환해 반환한다 (passwordHash 미노출).
  */
 @RestController
 @RequestMapping("/books")
 @RequiredArgsConstructor
 public class BookController {
 
+    // 도서 수정·삭제 인증 헤더 (헤더가 없으면 400 대신 403 이 나가도록 required = false 로 받음)
+    private static final String BOOK_PASSWORD_HEADER = "X-Book-Password";
+
     private final BookService bookService;
 
     /** BOOK-01 전체 도서 조회 — 200 OK (없으면 빈 배열) */
     @GetMapping
-    public ResponseEntity<List<Book>> getBooks() {
-        return ResponseEntity.ok(bookService.findAll());
+    public ResponseEntity<List<BookResponse>> getBooks() {
+        List<BookResponse> books = bookService.findAll().stream()
+                .map(BookResponse::from)
+                .toList();
+        return ResponseEntity.ok(books);
     }
 
     /** BOOK-02 도서 상세 조회 — 200 OK / 404 Not Found */
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBook(@PathVariable String id) {
-        return ResponseEntity.ok(bookService.findById(id));
+    public ResponseEntity<BookResponse> getBook(@PathVariable String id) {
+        return ResponseEntity.ok(BookResponse.from(bookService.findById(id)));
     }
 
-    /** BOOK-03 신규 도서 등록 — 201 Created / 400 Bad Request (@NotBlank 검증 실패) */
+    /** BOOK-03 신규 도서 등록 — 201 Created / 400 Bad Request */
     @PostMapping
-    public ResponseEntity<Book> createBook(@Valid @RequestBody Book request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(bookService.create(request));
+    public ResponseEntity<BookResponse> createBook(@Valid @RequestBody BookCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(BookResponse.from(bookService.create(request)));
+    }
+
+    /** AUTH-BOOK-01 도서 비밀번호 확인 — 200 {verified:true} / 400 / 403 불일치 / 404 */
+    @PostMapping("/{id}/verify")
+    public ResponseEntity<Map<String, Boolean>> verifyPassword(@PathVariable String id,
+                                                               @Valid @RequestBody BookVerifyRequest request) {
+        bookService.verifyPassword(id, request.getPassword());
+        return ResponseEntity.ok(Map.of("verified", true));
     }
 
     /**
-     * BOOK-04 도서 부분 수정 (AI 표지 저장 포함) — 200 OK / 404 Not Found
-     * 부분 수정이므로 @Valid 미적용 (보내지 않은 필드는 null → 기존 값 유지)
+     * BOOK-04 도서 부분 수정 (AI 표지 저장 포함) — 200 OK / 400 / 403 / 404
+     * X-Book-Password 헤더 필수 (누락·불일치 모두 403)
      */
     @PatchMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable String id, @RequestBody Book request) {
-        return ResponseEntity.ok(bookService.update(id, request));
+    public ResponseEntity<BookResponse> updateBook(@PathVariable String id,
+                                                   @RequestHeader(value = BOOK_PASSWORD_HEADER, required = false) String password,
+                                                   @Valid @RequestBody BookUpdateRequest request) {
+        return ResponseEntity.ok(BookResponse.from(bookService.update(id, password, request)));
     }
 
-    /** BOOK-05 도서 삭제 — 204 No Content / 404 Not Found */
+    /** BOOK-05 도서 삭제 — 204 No Content / 403 / 404 (X-Book-Password 헤더 필수) */
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteBook(@PathVariable String id) {
-        bookService.delete(id);
+    public ResponseEntity<Void> deleteBook(@PathVariable String id,
+                                           @RequestHeader(value = BOOK_PASSWORD_HEADER, required = false) String password) {
+        bookService.delete(id, password);
         return ResponseEntity.noContent().build();
     }
 }
