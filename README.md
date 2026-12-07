@@ -1,8 +1,9 @@
 # 작가의 산책 (Aivle Library)
 
-**KT AIVLE School 미니프로젝트 5차 · README V0.1 · 1일차 개발 기록**
+**KT AIVLE School 미니프로젝트 5차 · README V0.1 · 1일차 개발 기록 및 구현 캡처**
 
-> 갱신일: 2026-12-04 / 기준 브랜치: `backend` / 기준 커밋: `3cef30a`
+> 자료 갱신일: 2026-12-07 / 기존 코드·자동화 검증 기준: `backend`의 `3cef30a`
+>  과거 테스트 통과 기록과 구분한다.
 > **기본 API 5종의 Controller→Service 연결, POST 입력 검증·전역 예외·CORS가 구현됐다.** Gradle 컴파일 및 테스트 15개가 통과했다. 실제 HTTP·프론트엔드 연동 완료와 구분한다.
 
 ## 목차
@@ -125,11 +126,11 @@ React ↔ Controller ↔ Service ↔ Repository ↔ H2가 목표다. 현재 Enti
 
 ### AI 표지 생성 및 저장
 
-기존 React는 사용자가 입력한 API Key로 OpenAI를 직접 호출해 b64_json을 받고, PNG Data URL로 변환해 표지를 선택한다. 5차 목표는 그 결과를 PATCH /books/{id}의 coverImageUrl로 보내 H2에 저장하는 것이다. 현재 표지 갱신 Service와 TEXT 매핑은 있으나 HTTP 저장·표시 연동은 미완료다.
+기존 React는 사용자가 입력한 API Key로 OpenAI를 직접 호출해 b64_json을 받고, PNG Data URL로 변환해 표지를 선택한다. 5차 목표는 그 결과를 PATCH /books/{id}의 coverImageUrl로 보내 H2에 저장하는 것이다. 표지 갱신 Service와 TEXT 매핑이 있고 이번 캡처에서 선택 표지가 등록 후 목록·수정 화면에 유지되는 결과를 확인했다. 실제 Data URL DB 값·문자 수·최대 용량 및 전체 HTTP 흐름은 추가 검증이 필요하다.
 
 ![AI 표지 생성·저장 흐름](docs/architecture/ai-cover-flow.png)
 
-위 흐름도의 501·Service 미연결 라벨은 3e37d7d 기록이다. 현재 PATCH 연결은 완료됐고 실제 대용량 저장·React 표시는 미검증이다.
+위 흐름도의 501·Service 미연결 라벨은 3e37d7d 기록이다. 현재 PATCH 연결은 완료됐다. 아래 11절의 캡처에서 표지 표시를 확인했지만 대용량 저장의 정확한 문자 수·최대 용량은 미검증이다.
 
 표지 생성 Key는 브라우저 직접 호출에 사용한다. 기존 **장르 분류**가 Node 서버에서 요청 Key를 일시 사용하는 흐름과 구분한다. 편집 원본은 [system-architecture.drawio](docs/architecture/system-architecture.drawio)이며 3페이지로 구성된다. XML·PNG 검수와 Draw.io 앱 직접 열기·내보내기 검증은 별개이며, 후자는 미완료다.
 
@@ -320,52 +321,83 @@ JSON Server CLI만 직접 실행하면 server.cjs의 인증·댓글·분류·큰
 
 ### 9.7 API Key
 
-기존 AI 표지 화면에서 사용자가 Key를 직접 입력하는 방식을 유지한다. 실제 Key를 코드·README·스크린샷·VITE_ 변수·Git에 넣지 않는다. 이미지 생성 Key와 도서 등록 요청의 장르 분류 Key 흐름을 구분하고, 후자는 현재 Node에서 요청 동안만 사용한다. Spring의 장르 분류 이전과 유료 API 실호출 검증은 아직 미완료다.
+기존 AI 표지 화면에서 사용자가 Key를 직접 입력하는 방식을 유지한다. 실제 Key를 코드·README·스크린샷·VITE_ 변수·Git에 넣지 않는다. 이미지 생성 Key와 도서 등록 요청의 장르 분류 Key 흐름을 구분하고, 후자는 현재 Node에서 요청 동안만 사용한다. 이번 자료에는 장르 미입력 화면과 소설/시 분류 결과가 있으나 외부 AI 분류 요청 상세·전체 예외 처리는 입증하지 않는다. 이번 문서 작업에서 유료 API를 호출하지 않았다.
 
 ## 10. 주요 구현 기능
 
-아래 '구현 완료'는 해당 계층 코드 기준이며 HTTP·E2E 완료를 뜻하지 않는다.
+계층 코드 구현·과거 자동화 테스트·팀원 제공 캡처를 구분한다. 이번 자료는 캡처에 보이는 시나리오의 결과이며 전체 API 계약·보안·최대 용량 검증 완료를 뜻하지 않는다.
 
-| 기능/계층 | 구분 | 확인 내용 |
+| 기능/계층 | 확인 수준 | 확인 내용 및 남은 검증 |
 |---|---|---|
-| 목록·상세·등록·수정·삭제 화면 | 기존 프론트엔드 기능 | 기존 Node 연동 코드. Spring 연결은 대기 |
-| 검색·분야/표지/즐겨찾기 필터·정렬·페이지네이션 | 기존 프론트엔드 기능 | 기존 화면 및 상태 처리 유지 |
-| AI 표지 3장 생성·선택·재생성 | 기존 프론트엔드 기능 | 외부 API 호출 코드 있음. 5차 저장 E2E 미검증 |
-| Book Entity·Repository | 신규 백엔드 구현 완료 | 타입·컬럼·JPA UUID·String Repository·H2 초기화 확인 |
-| BookService CRUD·사용자 예외·트랜잭션 | 신규 백엔드 구현 완료 | Mock 단위 테스트 9개 통과 |
-| Controller 기본 API 5종 | 신규 백엔드 코드 구현 | Service 연결, 코드상 GET/PATCH 200·POST 201·DELETE 204. HTTP 미검증 |
-| CORS·전역 예외·입력 검증 | 신규 백엔드 코드 구현 | localhost:5173·PATCH 허용, status/message/errors 처리, POST @Valid. 브라우저/HTTP 및 PATCH 오류 매핑 미검증 |
-| 실제 React↔Spring CRUD·표지 저장 | 연동 대기 | 성공 HTTP·대용량·화면 검증 필요 |
-| 도서 인증·즐겨찾기·익명 댓글·관리자·통계·분류 | 구현 예정 | V1.0 범위 확정, Spring 이전 미완료. 댓글 삭제는 관리자 전용 |
-| COMMENTS·FK·댓글 종속 삭제 | 구현 예정 | ERD V1.0 확정 구조, 아직 코드 없음 |
+| 도서 등록·목록 | 캡처 기반 확인 | 입력 후 1권 목록·H2 1행, Network books 201. 요청 Method·전체 URL 미표시 |
+| 도서 조회 | 캡처 기반 일부 확인 | 목록·우측 요약, 변경 도서 JSON 일부, 삭제 후 200 빈 배열. 별도 상세 페이지·GET 요청 전체는 추가 필요 |
+| 도서 수정 | 캡처 기반 확인 | 제목 변경·목록·동일 UUID JSON 반영. verify·수정 후 DB·시각 비교는 추가 필요 |
+| 도서 삭제 | 사후 결과 확인 | 빈 목록·H2 no rows·200 빈 배열. 삭제 비밀번호·DELETE 204는 미확보 |
+| AI 표지 | 캡처 기반 일부 확인 | 후보 3장·선택·등록 후 표지 표시. Data URL DB 값·약 316만자·최대 용량은 추가 증빙 필요 |
+| AI 장르 | 시나리오 결과 확인 | 장르 미입력 화면과 소설/시 결과. 실제 외부 분류 요청·예외·시간 초과는 추가 검증 |
+| Book Entity·Repository | 기존 코드/검증 기록 | UUID·컬럼·H2 테스트의 기존 기록 유지. 이번 캡처는 현재 전체 DDL 검증이 아님 |
+| Service·Controller·CORS·예외 처리 | 기존 코드/검증 기록 | 기존 기준과 이번 캡처를 분리. 전체 HTTP 계약·오류·브라우저 출처 검증 완료로 처리하지 않음 |
+| 비밀번호·bcrypt·시각 | 추가 증빙 대기 | UUID 형태 및 등록 시각은 보임. bcrypt 값/형식·verify 성공·수정 시각 변화는 보이지 않음 |
+| 검색·필터·정렬·페이지네이션 | 기존 프론트엔드 기능 | 이번 캡처로 추가 검증 완료 처리하지 않음 |
+| 즐겨찾기·댓글·관리자·통계 | 기존 구현 상태 유지 | 이번 검증 자료 없음. 기존 4차 화면으로 Spring 구현 완료 처리하지 않음 |
+| COMMENTS·FK·댓글 종속 삭제 | 기존 구현 상태 유지 | 이번 자료로 무결성 검증 완료 처리하지 않음 |
 
-기존 상세의 열람 버튼은 disabled이며 실제 전자책 열람 기능은 없다. 기존 댓글은 공개 익명 삭제지만, 승인된 V1.0은 삭제를 관리자 전용으로 변경한다. 기존 프론트엔드의 권한 UI·credentials·헤더 수정은 아직 미완료다.
+전체 증빙 및 미확보 목록은 [캡처 검증 자료](docs/screenshots/README.md)에 정리했다. 기존 상세의 열람 버튼은 disabled이며 실제 전자책 열람 기능은 없다. V1.0 댓글 삭제는 관리자 전용이며 이번 자료로 권한 구현을 입증하지 않는다.
 
 ## 11. 주요 실행 화면
 
-### 11.1 5차 연동 화면 — 추가 예정
+#### 도서 등록·AI 표지 선택
 
-| 추가할 화면 | 필요한 확인 | 현재 상태 |
-|---|---|---|
-| 신규 Backend의 목록·상세 | 200 JSON·빈 목록·오류 표시 | 이미지 추가 예정 |
-| 등록·수정·삭제 | 201/200/204·검증/404 | 이미지 추가 예정 |
-| AI 표지 저장·표시 | 실제 최대 이미지 저장·목록/상세 표시 | 이미지 추가 예정 |
-| H2 Console | BOOKS 컬럼·저장 데이터·스키마 확인 | 이미지 추가 예정 |
-| 단계별 확장 기능 | 인증·즐겨찾기·댓글·관리자 | 구현·연동 후 추가 예정 |
+도서 정보 입력 화면에 AI 표지 후보 3장과 선택 결과가 표시된다. 장르 입력란은 비어 있고 등록 후 소설/시가 표시된다. 이는 분류 시나리오 결과 확인이며 외부 AI 호출의 전체 과정·예외 처리 검증과 구분한다. API Key는 제공된 원본부터 점으로 가려져 있다.
+
+![도서 정보 입력·AI 표지 후보 3장과 선택](docs/screenshots/registration/01-book-form-and-ai-selection.png)
+
+#### 도서 등록 후 목록·요약
+
+가호 1권과 선택 표지·저자·소설/시 분류가 목록 및 우측 요약에 표시된다. 
+
+![등록 후 목록·선택 표지·장르 결과](docs/screenshots/catalog/01-created-book-list.png)
+
+[Network 응답](docs/screenshots/network/01-create-response-statuses.png)에는 books 201과 books/generations 200이 보인다. 
+[H2 저장 결과](docs/screenshots/database/01-created-book-row.png)에는 SELECT * FROM BOOKS의 1행과 UUID 형태 ID·저자·본문이 보인다.
+
+#### 도서 제목 수정
+
+수정 화면에서 제목을 가호 - 수정 테스트로 바꾼 뒤 목록과 [동일 UUID의 JSON 일부](docs/screenshots/responses/02-updated-book-response-fragment.png)에 변경 제목이 표시된다. 비밀번호 확인 성공 요청·PATCH 상태·수정 후 DB 행은 추가 캡처가 필요하다.
+
+![수정 제목·표지가 반영된 목록](docs/screenshots/catalog/02-updated-book-list.png)
+
+[수정 입력 화면](docs/screenshots/editing/01-title-edit-form.png)과 [등록 시각 응답](docs/screenshots/responses/01-created-book-timestamps.png)도 상세 자료로 남겼다. 등록 시 createdAt과 updatedAt이 같은 것은 확인되지만, 수정 후 created_at 유지·updated_at 변경은 비교 자료가 없다.
+
+#### 도서 삭제 후 빈 목록·DB
+
+삭제 시나리오 이후 화면은 0권이며 H2 조회 결과도 no rows다. 삭제 비밀번호 화면과 204 응답 자체는 현재 자료에 없다.
+
+![삭제 후 빈 도서 목록](docs/screenshots/removal/01-empty-book-list.png)
+
+![H2 BOOKS 조회 결과 0행](docs/screenshots/database/02-empty-books-table.png)
+
+[Postman 형식 응답](docs/screenshots/responses/03-empty-array-200.png)은 200 OK·빈 배열 []을 보여준다. Method·URL이 잘려 있어 GET /books 요청 검증 및 DELETE 요청 테스트와 구분한다.
+
+#### 데이터 관리·보안 증빙의 범위
+
+UUID 형태 식별자와 등록 시 UTC 소수초 6자리 시각은 보인다. bcrypt 해시 값·비밀번호/쿠키는 공개 이미지에 노출되지 않는다. 값 없는 PASSWORD_HASH 컬럼명만으로 bcrypt 저장을 확인했다고 쓰지 않는다. 선택 표지는 이후 화면에도 보이지만 **Data URL DB 저장과 약 316만자 문자열 길이는 현재 캡처로 확인할 수 없다.** Network 전송 크기와 문자 수를 혼동하지 않으며 최대 허용량 테스트도 별도로 진행해야 한다.
+
+대표 화면 외 전체 11개 자료·원본 대응·추가 캡처 목록은 [상세 검증 자료](docs/screenshots/README.md)를 참조한다.
 
 ### 11.2 기존 4차 화면 기록 — 5차 성공 증거 아님
 
 | 기존 화면 | 기록 이미지 |
 |---|---|
-| 도서 목록 | [01-book-catalog.png](docs/01-book-catalog.png) |
-| 도서 상세 | [02-book-detail.png](docs/02-book-detail.png) |
-| 도서 등록 | [03-book-create.png](docs/03-book-create.png) |
-| AI 표지 선택 | [04-ai-cover-selection.png](docs/04-ai-cover-selection.png) |
-| 도서 수정 | [05-book-edit.png](docs/05-book-edit.png) |
-| 관리자 로그인 | [06-admin-login.png](docs/06-admin-login.png) |
-| 관리자 대시보드 | [07-admin-dashboard.png](docs/07-admin-dashboard.png) |
+| 도서 목록 | [01-book-catalog.png](docs/screenshots/01-book-catalog.png) |
+| 도서 상세 | [02-book-detail.png](docs/screenshots/02-book-detail.png) |
+| 도서 등록 | [03-book-create.png](docs/screenshots/03-book-create.png) |
+| AI 표지 선택 | [04-ai-cover-selection.png](docs/screenshots/04-ai-cover-selection.png) |
+| 도서 수정 | [05-book-edit.png](docs/screenshots/05-book-edit.png) |
+| 관리자 로그인 | [06-admin-login.png](docs/screenshots/06-admin-login.png) |
+| 관리자 대시보드 | [07-admin-dashboard.png](docs/screenshots/07-admin-dashboard.png) |
 
-기존 검증 체크리스트는 [보관본](docs/archive/README-mini4.md)에 그대로 남기되 이번 신규 백엔드 검증 결과로 승계하지 않는다.
+기존 [4차 보관본](docs/archive/README-mini4.md)의 검증 이력은 신규 Spring 검증으로 승계하지 않는다.
 
 ## 12. 일차별 개발 과정
 
@@ -411,8 +443,8 @@ JSON Server CLI만 직접 실행하면 server.cjs의 인증·댓글·분류·큰
 | Spring 컨텍스트 | 같은 커밋, 실제 Spring·JPA/H2 초기화 및 BOOKS 생성 | 1개 통과 |
 | 별도 H2 대용량 표지 | Java 17·H2 2.5.252, 별도 메모리 DB에서 3,731,766자 TEXT/CLOB 저장·조회 | 원문 일치·밀리초 시점 보존 통과 |
 | Repository 통합·Bean Validation | 같은 커밋, 별도 mem:bookdb_test/create-drop. CRUD·UUID·false/시각 callback·등록일 보존·수정일 비감소·필수/길이/정상/잘못된 저장 | 5개 통과. Service 롤백 원자성은 미검증 |
-| 실제 JPA 대용량 이미지 | 현재 Entity·Repository와 HTTP 본문·응답 | 미완료 |
-| HTTP API·CORS·보안·React E2E | 신규 Spring 성공·오류 및 확장 API | 미완료 |
+| 실제 JPA 대용량 이미지 | 제공 캡처에 선택 표지의 화면 반영 있음. Data URL DB 값·정확한 문자 수·최대 용량 미확보 | 전체 검증 미완료 |
+| HTTP API·CORS·보안·React E2E | 캡처 기반 등록 201·제목 변경·삭제 사후 결과 일부 확인. Method/URL·보안·확장 API 전체는 미확보 | 부분 증빙, 전체 검증 미완료 |
 | Frontend 이동 후 설치·실행 | frontend 디렉터리 기준 | 재검증 예정 |
 | 문서·아키텍처 XML·PNG | 이번 V0.1의 상대경로·구조·가독성 | 제작 후 검사, 앱 직접 열기/내보내기는 미검증 |
 | ERD/API V1.0 문서 검수 | 상대경로·JSON 예시 14개·ERD 3페이지 XML 참조·PNG 3장 시각 확인 | 통과. Draw.io 앱 직접 열기/내보내기는 미검증 |
@@ -420,6 +452,17 @@ JSON Server CLI만 직접 실행하면 server.cjs의 인증·댓글·분류·큰
 
 직전 최신 코드 검수(3cef30a): BUILD SUCCESSFUL(29초), 총 15개 테스트, 실패·오류·건너뜀 0. 테스트 결과 XML과 HTML은 backend/build의 로컬 빌드 산출물로 확인했으며 별도 검증 보고서는 생성하지 않았다. 대용량 검증 방법과 한계: [ERD.md](docs/ERD.md).
 
+### 13.1 캡처 검증 — 자동화 테스트와 별도
+
+| 항목 | 확인 결과 | 증빙 / 한계 |
+|---|---|---|
+| 등록·저장 | 목록 1권·H2 1행·Network books 201 | C01~C04, Method/전체 URL 없음 |
+| 수정 | 제목 변경·목록·동일 UUID JSON 일부 반영 | U01~U03, DB 수정·시각 변화·verify 성공 미확보 |
+| 삭제 사후 결과 | 목록 0권·DB 0행·200 빈 배열 | D01~D03, DELETE 204·비밀번호 화면 미확보 |
+| AI 표지·분류 | 후보 3장·선택·표지 표시·장르 미입력 후 소설/시 결과 | 외부 호출 상세·Data URL 저장값·316만자 길이·최대 용량은 미확인 |
+| 데이터·보안 | UUID 형태·등록 시각 표시 | bcrypt 저장·전체 인증·서버 시계·수정 시각 검증은 별도 |
+
+ID별 이미지와 판단은 [상세 검증 자료](docs/screenshots/README.md)에 연결했다. 
 ## 14. 트러블슈팅
 
 | 항목 | 확인한 사실 | 상태·다음 조치 |
