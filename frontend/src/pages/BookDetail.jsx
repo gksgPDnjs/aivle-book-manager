@@ -196,6 +196,9 @@ function BookDetail({
         `${API_URL}/${book.id}/comments/${commentId}`,
         {
           method: "DELETE",
+          // 댓글 삭제는 관리자 전용: 관리자 세션 쿠키 + 요청 헤더 전송
+          credentials: "include",
+          headers: { "X-Admin-Request": "1" },
         }
       );
 

@@ -7,6 +7,7 @@ import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.exception.BookNotFoundException;
 import com.aivle.bookapp.exception.ForbiddenException;
+import com.aivle.bookapp.exception.BadRequestException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -383,12 +384,12 @@ class BookServiceTest {
         book.setTitle("테스트 도서");
 
         when(genreClassifierService.classify(book, ""))
-                .thenThrow(new IllegalArgumentException(
+                .thenThrow(new BadRequestException(
                         "API Key를 입력해 주세요."
                 ));
 
         assertThrows(
-                IllegalArgumentException.class,
+                BadRequestException.class,
                 () -> bookService.create(book, "")
         );
 
