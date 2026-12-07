@@ -8,6 +8,7 @@ import BookCatalog from "./pages/BookCatalog";
 import AdminLogin from "./pages/AdminLogin";
 import AdminButton from "./components/admin/AdminButton";
 import AdminDashboard from "./pages/AdminDashboard";
+import { adminRequest } from "./admin-api";
 import "./App.css";
 import "./book-pages.css";
 
