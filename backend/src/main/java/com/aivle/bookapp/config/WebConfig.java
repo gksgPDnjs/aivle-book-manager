@@ -29,5 +29,10 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(adminInterceptor)
                 .addPathPatterns("/admin/**")
                 .excludePathPatterns("/admin/login");
+
+        // 댓글 삭제(DELETE /books/{id}/comments/{commentId})도 관리자 세션 필요
+        // 댓글 목록·등록(/books/{id}/comments)은 경로가 달라 공개 유지
+        registry.addInterceptor(adminInterceptor)
+                .addPathPatterns("/books/*/comments/*");
     }
 }

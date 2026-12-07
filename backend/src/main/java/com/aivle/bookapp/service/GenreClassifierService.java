@@ -2,13 +2,19 @@
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.domain.Book;
+import com.aivle.bookapp.exception.BadRequestException;
+import com.aivle.bookapp.exception.ExternalApiException;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 
+import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 public class GenreClassifierService {
 
@@ -45,9 +51,9 @@ public class GenreClassifierService {
             return genre;
         }
 
-        // API Key 확인
+        // API Key 확인 (없으면 400)
         if (apiKey == null || apiKey.isBlank()) {
-            throw new IllegalArgumentException(
+            throw new BadRequestException(
                     "AI 분야 분류를 위해 API Key를 입력해 주세요."
             );
         }
@@ -83,16 +89,32 @@ public class GenreClassifierService {
                 )
         );
 
-        Map<?, ?> response = restClient.post()
-                .uri("/v1/chat/completions")
-                .headers(headers ->
-                        headers.setBearerAuth(apiKey.trim()))
-                .contentType(
-                        org.springframework.http.MediaType.APPLICATION_JSON
-                )
-                .body(request)
-                .retrieve()
-                .body(Map.class);
+        // 외부 호출 실패: 시간 초과 504, 그 외(잘못된 Key·서버 오류 등) 502
+        // 로그에는 예외 종류만 남김 (API Key 노출 방지)
+        Map<?, ?> response;
+        try {
+            response = restClient.post()
+                    .uri("/v1/chat/completions")
+                    .headers(headers ->
+                            headers.setBearerAuth(apiKey.trim()))
+                    .contentType(
+                            org.springframework.http.MediaType.APPLICATION_JSON
+                    )
+                    .body(request)
+                    .retrieve()
+                    .body(Map.class);
+        } catch (RestClientException e) {
+            if (e.getMostSpecificCause() instanceof SocketTimeoutException) {
+                log.warn("AI 분야 분류 시간 초과");
+                throw new ExternalApiException(
+                        "AI 분야 분류 응답 시간이 초과되었습니다.", true
+                );
+            }
+            log.warn("AI 분야 분류 호출 실패: {}", e.getClass().getSimpleName());
+            throw new ExternalApiException(
+                    "AI 분야 분류에 실패했습니다. API Key를 확인해 주세요.", false
+            );
+        }
 
         if (response == null
                 || !(response.get("choices") instanceof List<?> choices)
@@ -101,8 +123,8 @@ public class GenreClassifierService {
                 || !(choice.get("message") instanceof Map<?, ?> message)
                 || !(message.get("content") instanceof String result)) {
 
-            throw new IllegalStateException(
-                    "AI 분야 분류 응답이 올바르지 않습니다."
+            throw new ExternalApiException(
+                    "AI 분야 분류 응답이 올바르지 않습니다.", false
             );
         }
 
@@ -110,8 +132,8 @@ public class GenreClassifierService {
 
         // AI가 반환한 분야 검증
         if (!GENRES.contains(result)) {
-            throw new IllegalStateException(
-                    "AI가 올바른 도서 분야를 반환하지 않았습니다."
+            throw new ExternalApiException(
+                    "AI가 올바른 도서 분야를 반환하지 않았습니다.", false
             );
         }
 

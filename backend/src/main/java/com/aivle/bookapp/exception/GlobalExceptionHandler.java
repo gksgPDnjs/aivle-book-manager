@@ -85,6 +85,14 @@ public class GlobalExceptionHandler {
     }
 
 
+    // 외부 AI API 실패 502 / 시간 초과 504 (장르 자동 분류)
+    @ExceptionHandler(ExternalApiException.class)
+    public ResponseEntity<Map<String, Object>> handleExternalApi(ExternalApiException e) {
+        HttpStatus status = e.isTimeout() ? HttpStatus.GATEWAY_TIMEOUT : HttpStatus.BAD_GATEWAY;
+        return ResponseEntity.status(status)
+                .body(Map.of("status", status.value(), "message", e.getMessage()));
+    }
+
     // 그외 모든 오류 예외처리
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, Object>> handleUnexpected(Exception e) {
