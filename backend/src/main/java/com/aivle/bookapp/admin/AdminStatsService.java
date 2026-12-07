@@ -22,10 +22,10 @@ import com.aivle.bookapp.service.GenreClassifierService;
 
 import lombok.RequiredArgsConstructor;
 
-/**
- * 관리자 대시보드 통계 (4차 admin-stats.cjs 를 Java 로 옮김)
- * period: all | 7 | 30 (최근 기간은 한국 시간 기준 오늘 포함), category: 도서 분야 ("" 이면 전체)
- */
+
+// 관리자 대시보드 통계 (4차 admin-stats.cjs 를 Java 로 옮김)
+// period: all | 7 | 30 (최근 기간은 한국 시간 기준 오늘 포함), category: 도서 분야 ("" 이면 전체)
+
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)

@@ -10,12 +10,11 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
-/**
- * /admin/** 요청 검사 (/admin/login 은 WebConfig 에서 제외)
- *
- * - 로그인 세션이 없거나 만료되면 401
- * - GET 이 아닌 요청은 X-Admin-Request: 1 헤더가 있어야 함 (다른 사이트의 폼 전송 차단)
- */
+
+//  /admin/** 요청 검사 (/admin/login 은 WebConfig 에서 제외)
+//  로그인 세션이 없거나 만료되면 401
+//  GET 이 아닌 요청은 X-Admin-Request: 1 헤더가 있어야 함 (다른 사이트의 폼 전송 차단)
+
 @Component
 @RequiredArgsConstructor
 public class AdminInterceptor implements HandlerInterceptor {

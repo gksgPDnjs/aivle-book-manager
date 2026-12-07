@@ -13,16 +13,13 @@ import com.aivle.bookapp.exception.ForbiddenException;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 
-/**
- * 관리자 API (프론트 admin-api.js 가 호출)
- *
- * POST /admin/login    관리자 비밀번호(MASTER_PASSWORD) 로그인 → 세션 쿠키 발급
- * GET  /admin/session  로그인 상태 확인 (401 이면 로그인 화면으로)
- * POST /admin/logout   로그아웃 (204)
- * GET  /admin/stats    대시보드 통계 (?period=all|7|30&category=분야)
- *
- * login 을 뺀 나머지는 AdminInterceptor 가 먼저 로그인 여부를 검사합니다.
- */
+
+// POST /admin/login    관리자 비밀번호(MASTER_PASSWORD) 로그인 → 세션 쿠키 발급
+// GET  /admin/session  로그인 상태 확인 (401 이면 로그인 화면으로)
+// POST /admin/logout   로그아웃 (204)
+// GET  /admin/stats    대시보드 통계 (?period=all|7|30&category=분야)
+// login 을 뺀 나머지는 AdminInterceptor 가 먼저 로그인 여부를 검사합니다.
+
 @RestController
 @RequestMapping("/admin")
 @RequiredArgsConstructor

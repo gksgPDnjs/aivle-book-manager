@@ -17,13 +17,13 @@ import com.aivle.bookapp.exception.UnauthorizedException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 
-/**
- * 관리자 로그인·세션 관리
- *
- * - 비밀번호: MASTER_PASSWORD (11자 이상, 아이디 없음)
- * - 로그인에 성공하면 HttpSession 에 관리자 표시와 만료 시각을 저장 (브라우저에는 JSESSIONID 쿠키만 감)
- * - 같은 IP 에서 15분 동안 10번 넘게 시도하면 429
- */
+
+
+
+//  비밀번호: MASTER_PASSWORD (11자 이상, 아이디 없음)
+//  로그인에 성공하면 HttpSession 에 관리자 표시와 만료 시각을 저장
+//  같은 IP 에서 15분 동안 10번 넘게 시도하면 429
+
 @Service
 public class AdminAuthService {
 
