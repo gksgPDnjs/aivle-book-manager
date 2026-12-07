@@ -1,6 +1,8 @@
 package com.aivle.bookapp.controller;
 
-import com.aivle.bookapp.domain.Book;
+import com.aivle.bookapp.dto.BookCreateRequest;
+import com.aivle.bookapp.dto.BookResponse;
+import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.service.BookService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,6 +21,7 @@ import java.util.List;
 
 /**
  * 도서 REST API (API 명세서 BOOK-01 ~ BOOK-05)
+ * 요청은 DTO 로 받고, 응답은 BookResponse 로 변환해 반환한다 (passwordHash 미노출).
  */
 @RestController
 @RequestMapping("/books")
@@ -29,29 +32,31 @@ public class BookController {
 
     /** BOOK-01 전체 도서 조회 — 200 OK (없으면 빈 배열) */
     @GetMapping
-    public ResponseEntity<List<Book>> getBooks() {
-        return ResponseEntity.ok(bookService.findAll());
+    public ResponseEntity<List<BookResponse>> getBooks() {
+        List<BookResponse> books = bookService.findAll().stream()
+                .map(BookResponse::from)
+                .toList();
+        return ResponseEntity.ok(books);
     }
 
     /** BOOK-02 도서 상세 조회 — 200 OK / 404 Not Found */
     @GetMapping("/{id}")
-    public ResponseEntity<Book> getBook(@PathVariable String id) {
-        return ResponseEntity.ok(bookService.findById(id));
+    public ResponseEntity<BookResponse> getBook(@PathVariable String id) {
+        return ResponseEntity.ok(BookResponse.from(bookService.findById(id)));
     }
 
-    /** BOOK-03 신규 도서 등록 — 201 Created / 400 Bad Request (@NotBlank 검증 실패) */
+    /** BOOK-03 신규 도서 등록 — 201 Created / 400 Bad Request */
     @PostMapping
-    public ResponseEntity<Book> createBook(@Valid @RequestBody Book request) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(bookService.create(request));
+    public ResponseEntity<BookResponse> createBook(@Valid @RequestBody BookCreateRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(BookResponse.from(bookService.create(request)));
     }
 
-    /**
-     * BOOK-04 도서 부분 수정 (AI 표지 저장 포함) — 200 OK / 404 Not Found
-     * 부분 수정이므로 @Valid 미적용 (보내지 않은 필드는 null → 기존 값 유지)
-     */
+    /** BOOK-04 도서 부분 수정 (AI 표지 저장 포함) — 200 OK / 400 / 404 */
     @PatchMapping("/{id}")
-    public ResponseEntity<Book> updateBook(@PathVariable String id, @RequestBody Book request) {
-        return ResponseEntity.ok(bookService.update(id, request));
+    public ResponseEntity<BookResponse> updateBook(@PathVariable String id,
+                                                   @Valid @RequestBody BookUpdateRequest request) {
+        return ResponseEntity.ok(BookResponse.from(bookService.update(id, request)));
     }
 
     /** BOOK-05 도서 삭제 — 204 No Content / 404 Not Found */
