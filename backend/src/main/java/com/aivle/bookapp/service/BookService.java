@@ -1,3 +1,4 @@
+
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.domain.Book;
@@ -15,6 +16,7 @@ import java.util.List;
 public class BookService {
 
     private final BookRepository bookRepository;
+    private final GenreClassifierService genreClassifierService;
 
     // BOOK-01: 전체 도서 조회
     public List<Book> findAll() {
@@ -27,9 +29,20 @@ public class BookService {
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
-    // BOOK-03: 도서 등록
+    // BOOK-03: 기존 도서 등록
     @Transactional
     public Book create(Book book) {
+        return bookRepository.save(book);
+    }
+
+    // BOOK-03: AI 분야 분류를 포함한 도서 등록
+    @Transactional
+    public Book create(Book book, String apiKey) {
+
+        String genre = genreClassifierService.classify(book, apiKey);
+
+        book.setGenre(genre);
+
         return bookRepository.save(book);
     }
 

@@ -1,3 +1,4 @@
+
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.domain.Book;
@@ -22,6 +23,9 @@ class BookServiceTest {
 
     @Mock
     private BookRepository bookRepository;
+
+    @Mock
+    private GenreClassifierService genreClassifierService;
 
     @InjectMocks
     private BookService bookService;
@@ -177,5 +181,71 @@ class BookServiceTest {
         );
 
         verify(bookRepository, never()).delete(any(Book.class));
+    }
+
+    // 10. AI 도서 분야 자동 분류
+    @Test
+    void createWithAiGenreTest() {
+        Book book = new Book();
+        book.setTitle("인공지능의 이해");
+        book.setAuthor("테스트 저자");
+        book.setContent("인공지능과 머신러닝에 관한 내용");
+
+        String apiKey = "test-api-key";
+
+        when(genreClassifierService.classify(book, apiKey))
+                .thenReturn("과학");
+
+        when(bookRepository.save(book))
+                .thenReturn(book);
+
+        Book result = bookService.create(book, apiKey);
+
+        assertEquals("과학", result.getGenre());
+
+        verify(genreClassifierService).classify(book, apiKey);
+        verify(bookRepository).save(book);
+    }
+
+    // 11. 사용자가 지정한 분야 유지
+    @Test
+    void createWithManualGenreTest() {
+        Book book = new Book();
+        book.setTitle("경제학 입문");
+        book.setAuthor("테스트 저자");
+        book.setContent("경제학 기초 내용");
+        book.setGenre("경제경영");
+
+        when(genreClassifierService.classify(book, ""))
+                .thenReturn("경제경영");
+
+        when(bookRepository.save(book))
+                .thenReturn(book);
+
+        Book result = bookService.create(book, "");
+
+        assertEquals("경제경영", result.getGenre());
+
+        verify(genreClassifierService).classify(book, "");
+        verify(bookRepository).save(book);
+    }
+
+    // 12. AI 분야 분류 실패 시 저장 방지
+    @Test
+    void createWithGenreFailureTest() {
+        Book book = new Book();
+        book.setTitle("테스트 도서");
+
+        when(genreClassifierService.classify(book, ""))
+                .thenThrow(new IllegalArgumentException(
+                        "API Key를 입력해 주세요."
+                ));
+
+        assertThrows(
+                IllegalArgumentException.class,
+                () -> bookService.create(book, "")
+        );
+
+        verify(bookRepository, never()).save(any(Book.class));
     }
 }
