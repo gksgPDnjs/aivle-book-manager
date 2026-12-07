@@ -1,3 +1,4 @@
+
 package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.domain.Book;
@@ -22,6 +23,7 @@ public class BookService {
             Sort.by(Sort.Order.desc("createdAt"), Sort.Order.asc("id"));
 
     private final BookRepository bookRepository;
+    private final GenreClassifierService genreClassifierService;
 
     // BOOK-01: 전체 도서 조회
     public List<Book> findAll() {
@@ -34,8 +36,9 @@ public class BookService {
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
-    // BOOK-03: 도서 등록
-    // TODO(2단계): password bcrypt 해시 저장 / TODO(4단계): genre 자동 분류
+    // BOOK-03: 도서 등록 (Controller 진입점)
+    // 요청 DTO → Book 변환 후, AI 분야 분류를 포함한 등록으로 위임
+    // TODO(2단계): password bcrypt 해시 저장
     @Transactional
     public Book create(BookCreateRequest request) {
         Book book = new Book();
@@ -45,6 +48,17 @@ public class BookService {
         book.setGenre(blankToNull(request.getGenre()));
         book.setCoverImageUrl(blankToNull(request.getCoverImageUrl()));
         book.setIsFavorite(Boolean.TRUE.equals(request.getIsFavorite()));
+
+        return create(book, request.getGenreApiKey());
+    }
+
+    // BOOK-03: AI 분야 분류를 포함한 도서 등록
+    @Transactional
+    public Book create(Book book, String apiKey) {
+
+        String genre = genreClassifierService.classify(book, apiKey);
+
+        book.setGenre(genre);
 
         return bookRepository.save(book);
     }
