@@ -6,6 +6,7 @@ import com.aivle.bookapp.dto.BookCreateRequest;
 import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.repository.BookRepository;
 import com.aivle.bookapp.exception.BookNotFoundException;
+import com.aivle.bookapp.exception.ForbiddenException;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -29,6 +30,9 @@ class BookServiceTest {
 
     @Mock
     private GenreClassifierService genreClassifierService;
+
+    @Mock
+    private BookPasswordService bookPasswordService;
 
     @InjectMocks
     private BookService bookService;
@@ -127,7 +131,7 @@ class BookServiceTest {
 
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.update("test-id", request);
+        Book result = bookService.update("test-id", "password123", request);
 
         assertEquals("수정된 제목", result.getTitle());
         assertEquals("기존 내용", result.getContent());
@@ -154,7 +158,7 @@ class BookServiceTest {
 
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.update("test-id", request);
+        Book result = bookService.update("test-id", "password123", request);
 
         assertEquals("기존 제목", result.getTitle());
         assertEquals("기존 내용", result.getContent());
@@ -181,7 +185,7 @@ class BookServiceTest {
                 .thenReturn(Optional.of(book));
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.update("test-id", request);
+        Book result = bookService.update("test-id", "password123", request);
 
         assertEquals("기존 제목", result.getTitle());
         assertEquals("수정 저자", result.getAuthor());
@@ -204,7 +208,7 @@ class BookServiceTest {
                 .thenReturn(Optional.of(book));
         when(bookRepository.save(book)).thenReturn(book);
 
-        Book result = bookService.update("test-id", request);
+        Book result = bookService.update("test-id", "password123", request);
 
         assertEquals("기존 제목", result.getTitle());
         assertNull(result.getGenre());
@@ -219,7 +223,7 @@ class BookServiceTest {
         when(bookRepository.findById("test-id"))
                 .thenReturn(Optional.of(book));
 
-        bookService.delete("test-id");
+        bookService.delete("test-id", "password123");
 
         verify(bookRepository).delete(book);
     }
@@ -232,7 +236,66 @@ class BookServiceTest {
 
         assertThrows(
                 BookNotFoundException.class,
-                () -> bookService.delete("invalid-id")
+                () -> bookService.delete("invalid-id", "password123")
+        );
+
+        verify(bookRepository, never()).delete(any(Book.class));
+    }
+
+    // 9-1. 등록 시 비밀번호는 해시로 저장
+    @Test
+    void createStoresPasswordHashTest() {
+        BookCreateRequest request = new BookCreateRequest();
+        request.setTitle("테스트 도서");
+        request.setContent("테스트 내용");
+        request.setAuthor("테스트 저자");
+        request.setPassword("password123");
+
+        when(bookPasswordService.hash("password123")).thenReturn("hashed-value");
+        when(bookRepository.save(any(Book.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Book result = bookService.create(request);
+
+        assertEquals("hashed-value", result.getPasswordHash());
+    }
+
+    // 9-2. 비밀번호가 틀리면 수정하지 않음
+    @Test
+    void updateWrongPasswordTest() {
+        Book book = new Book();
+        book.setTitle("기존 제목");
+
+        BookUpdateRequest request = new BookUpdateRequest();
+        request.setTitle("수정된 제목");
+
+        when(bookRepository.findById("test-id"))
+                .thenReturn(Optional.of(book));
+        doThrow(new ForbiddenException("비밀번호가 올바르지 않습니다."))
+                .when(bookPasswordService).verifyOrThrow(book, "wrong");
+
+        assertThrows(
+                ForbiddenException.class,
+                () -> bookService.update("test-id", "wrong", request)
+        );
+
+        assertEquals("기존 제목", book.getTitle());
+        verify(bookRepository, never()).save(any(Book.class));
+    }
+
+    // 9-3. 비밀번호가 틀리면 삭제하지 않음
+    @Test
+    void deleteWrongPasswordTest() {
+        Book book = new Book();
+
+        when(bookRepository.findById("test-id"))
+                .thenReturn(Optional.of(book));
+        doThrow(new ForbiddenException("비밀번호가 올바르지 않습니다."))
+                .when(bookPasswordService).verifyOrThrow(book, null);
+
+        assertThrows(
+                ForbiddenException.class,
+                () -> bookService.delete("test-id", null)
         );
 
         verify(bookRepository, never()).delete(any(Book.class));

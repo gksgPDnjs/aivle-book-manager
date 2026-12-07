@@ -24,3 +24,8 @@ spring:
 
 server:
   port: 8080
+
+app:
+  # 마스터 비밀번호: 환경변수 MASTER_PASSWORD 로만 설정 (코드·Git 에 실제 값 금지)
+  # 비어 있으면 마스터 인증은 비활성화되고 도서 자체 비밀번호만 사용
+  master-password: ${MASTER_PASSWORD:}

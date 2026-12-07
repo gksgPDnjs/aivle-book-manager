@@ -24,6 +24,7 @@ public class BookService {
 
     private final BookRepository bookRepository;
     private final GenreClassifierService genreClassifierService;
+    private final BookPasswordService bookPasswordService;
 
     // BOOK-01: 전체 도서 조회
     public List<Book> findAll() {
@@ -37,8 +38,7 @@ public class BookService {
     }
 
     // BOOK-03: 도서 등록 (Controller 진입점)
-    // 요청 DTO → Book 변환 후, AI 분야 분류를 포함한 등록으로 위임
-    // TODO(2단계): password bcrypt 해시 저장
+    // 요청 DTO → Book 변환 + 비밀번호 bcrypt 해시 후, AI 분야 분류를 포함한 등록으로 위임
     @Transactional
     public Book create(BookCreateRequest request) {
         Book book = new Book();
@@ -48,6 +48,7 @@ public class BookService {
         book.setGenre(blankToNull(request.getGenre()));
         book.setCoverImageUrl(blankToNull(request.getCoverImageUrl()));
         book.setIsFavorite(Boolean.TRUE.equals(request.getIsFavorite()));
+        book.setPasswordHash(bookPasswordService.hash(request.getPassword()));
 
         return create(book, request.getGenreApiKey());
     }
@@ -63,10 +64,18 @@ public class BookService {
         return bookRepository.save(book);
     }
 
-    // BOOK-04: 도서 부분 수정 (요청에 포함된 필드만 변경)
-    @Transactional
-    public Book update(String id, BookUpdateRequest request) {
+    // AUTH-BOOK-01: 도서 비밀번호 확인 (불일치 403, 도서 없음 404)
+    public void verifyPassword(String id, String password) {
         Book book = findById(id);
+        bookPasswordService.verifyOrThrow(book, password);
+    }
+
+    // BOOK-04: 도서 부분 수정 (요청에 포함된 필드만 변경)
+    // 순서: 도서 존재(404) → 비밀번호(403) → 변경
+    @Transactional
+    public Book update(String id, String password, BookUpdateRequest request) {
+        Book book = findById(id);
+        bookPasswordService.verifyOrThrow(book, password);
 
         if (request.has("title")) {
             book.setTitle(request.getTitle().trim());
@@ -92,10 +101,11 @@ public class BookService {
         return bookRepository.save(book);
     }
 
-    // BOOK-05: 도서 삭제
+    // BOOK-05: 도서 삭제 (도서 존재(404) → 비밀번호(403) → 삭제)
     @Transactional
-    public void delete(String id) {
+    public void delete(String id, String password) {
         Book book = findById(id);
+        bookPasswordService.verifyOrThrow(book, password);
         bookRepository.delete(book);
     }
 
