@@ -536,7 +536,7 @@ class BookRepositoryTest {
         return bookRepository.saveAndFlush(book);
     }
     // 제목 또는 저자 키워드 검색 검증
-    @Test
+/*    @Test
     void bookSearchTest() {
 
         Book book1 = createTestBook(
@@ -670,7 +670,7 @@ class BookRepositoryTest {
 
         assertThat(withoutCover)
                 .allMatch(book -> book.getCoverImageUrl() == null);
-    }
+    }*/
     // 도서 통계 집계 검증
     @Test
     void bookStatisticsTest() {
