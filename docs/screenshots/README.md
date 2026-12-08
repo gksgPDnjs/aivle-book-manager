@@ -3,6 +3,14 @@
 
 ## 자료 범위와 공개 기준
 
+| 분류 | 자료 위치 |
+|---|---|
+| 기본 기능 | 기존 C/U/D/S 및 예외 E 증빙 |
+| 사용자 편의 기능 | 기존 즐겨찾기 F + 아래 검색·필터·정렬·페이지 증빙 |
+| AI 기능 | 기존 표지 선택·저장/분류 B/C 증빙 |
+| 인증 및 관리자 | 기존 인증·댓글·관리자 A/S 증빙, 추가 삭제 보고의 한계는 아래 기록 |
+| 백엔드 안정성 | 아래 Repository 실행·FK/CASCADE·롤백 구분 |
+
 
 ## 초기 CRUD 캡처 목록
 
@@ -35,7 +43,7 @@
 | 시각 | 생성 시각 유지·수정 시각 갱신 확인 | C05/B01과 S03, F04 비교. 서버 시계 원천 및 모든 기능의 갱신 계약은 별도 |
 | 약 316만자 표지 저장 | 추가 H2 증빙 확인 | B01에 Data URL과 3,169,942 characters 표시. 최대 허용량 검증과 구분 |
 | 즐겨찾기 | 구현·기본 통합 검증 완료 | 별표·favorite 200·DB FALSE→TRUE·응답 true·updatedAt 갱신 확인. 동시성 등 심화 검증은 별도 |
-| 댓글 조회·등록 / 관리자 통계 | 기존 추가 증빙 확인 | 아래 2일차 오후 자료 참조. 관리자 댓글 삭제·로그아웃은 미검증 |
+| 댓글 조회·등록 / 관리자 통계 | 기존 추가 증빙 확인 | 아래 2일차 오후 자료 참조. 관리자 댓글 삭제는 추가 DB 감소/팀원 보고만 확인, 권한·로그아웃은 미검증 |
 
 ## 추가로 필요한 캡처
 
@@ -93,6 +101,30 @@
 
 - 단수형 `/books/{id}/comment`를 잘못 호출했을 때 500이 발생했다는 이슈가 있다. 복수형 `/comments`의 빈 내용 400과 별개의 경로 오류이며, V1.0의 없는 경로 404 처리 과제로 남긴다.
 - E03/E04/S03 공개 사본의 비밀번호·인증 헤더 값·해시 값만 기존 승인 방식의 불투명 픽셀 마스킹을 적용했다. 원본과 원문 보고서는 private-originals/day3-morning에 보존하고 Git에서 제외한다. 
+
+## 사용자 편의 기능 — 3차 테스트
+
+| ID | 공개 증빙 | 확인 내용 / 한계 |
+|---|---|---|
+| Q01 | [페이지 2](convenience/01-pagination-last-page.png) | 11권 중 마지막 1권·2/2 페이지. 첫 페이지 10권은 Q05/Q06에서 확인 |
+| Q02 | [제목 검색](convenience/02-title-search.png) / [저자 검색](convenience/03-author-search.png) | 이기적/도킨스 각 1권. 검색 결과 0건 |
+| Q03 | [분야 필터](convenience/04-genre-filter.png) | 소설/시 5권 |
+| Q04 | [표지 없음](convenience/07-without-cover-filter.png) / [즐겨찾기 빈 목록](convenience/08-empty-favorites.png) | 전체 11·표지 있음 8·없음 3·즐겨찾기 0 표시 |
+| Q05 | [제목순](convenience/05-title-order.png) | 제목순 첫 10권 및 다음 페이지 버튼 |
+| Q06 | [최근 등록순](convenience/06-latest-order.png) | 제목순과 다른 배열·첫 페이지 10권 |
+| Q07 | **대표:** [검색 + 분야](convenience/09-search-and-genre.png) | 악의 + 소설/시 복합 조건 2권·1/1 페이지 |
+| Q08 | [보고된 페이지 응답 일부](convenience/10-reported-page-response-fragment.png) | page=0,size=10,totalElements=3,totalPages=1 및 counts=11/8/3/0. |
+
+
+## 백엔드 안정성 — 테스트와 트랜잭션
+
+| ID | 공개 증빙 | 확인 내용 / 한계 |
+|---|---|---|
+| T01 | **대표:** [Repository 실행 요약](stability/01-repository-tests-21-passed.png) | 2026-12-08 10:57 생성 화면: BookRepositoryTest 10 + CommentRepositoryTest 11 = 21개, 실패 0·스킵 0·100%, 38.652초 |
+| T02 | [FK 삭제 규칙](stability/02-comment-fk-delete-cascade.png) | FK_COMMENTS_BOOK, DELETE_RULE=CASCADE, UPDATE_RULE=NO ACTION |
+| T03 | [부모 삭제 전](stability/03-parent-and-comments-before-delete.png) → [삭제 후](stability/04-parent-and-comments-after-delete.png) | 동일 도서 ID의 BOOK_COUNT/COMMENT_COUNT 각각 1→0. 종속 삭제 |
+
+
 
 ## 기존 4차 화면 — 신규 Spring 검증 증거 아님
 
