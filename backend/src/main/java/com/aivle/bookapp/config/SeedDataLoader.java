@@ -22,15 +22,8 @@ import java.time.format.DateTimeParseException;
 import java.util.Arrays;
 import java.util.Optional;
 
-/**
- * 서버 시작 시 4차 json-server 데이터(frontend/db.json)를 H2 에 불러온다.
- *
- * - DB 에 도서가 하나라도 있으면 건너뜀 (H2 메모리 모드라 재시작할 때마다 다시 불러옴)
- * - 경로는 app.seed.json-path (쉼표로 여러 개, 처음 찾은 파일 사용). 비우면 불러오지 않음
- * - 도서 id 는 새 UUID 로 발급 (기존 id 는 7자리 문자열이라 형식이 다름)
- * - 기존 bcrypt 비밀번호 해시($2a/$2b/$2y)는 그대로 옮겨서 기존 비밀번호로 수정·삭제 가능
- * - 등록일·수정일·즐겨찾기·분야·표지도 그대로 유지
- */
+
+// 서버 시작 시 4차 json-server 데이터(frontend/db.json)를 H2 에 불러온다.
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -120,7 +113,7 @@ public class SeedDataLoader implements ApplicationRunner {
         log.info("[seed] {} 에서 도서 {}권, 댓글 {}개를 불러왔습니다. (건너뜀 {}권)", path, books, comments, skipped);
     }
 
-    /** 문자열 값 (없거나 공백이면 null) */
+    // 문자열 값 (없거나 공백이면 null)
     private static String text(JsonNode node, String field) {
         JsonNode value = node.get(field);
         if (value == null || value.isNull()) {
@@ -130,7 +123,7 @@ public class SeedDataLoader implements ApplicationRunner {
         return s.isEmpty() ? null : s;
     }
 
-    /** ISO 8601 날짜 (없거나 형식이 틀리면 null → 엔티티 @PrePersist 가 현재 시각으로 채움) */
+    // ISO 8601 날짜
     private static OffsetDateTime time(JsonNode node, String field) {
         String s = text(node, field);
         if (s == null) {
