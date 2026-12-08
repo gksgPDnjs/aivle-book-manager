@@ -2,10 +2,11 @@ package com.aivle.bookapp.repository;
 
 import com.aivle.bookapp.domain.Book;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.List;
 
-public interface BookRepository extends JpaRepository<Book, String> {
+public interface BookRepository extends JpaRepository<Book, String>, JpaSpecificationExecutor<Book> {
 
     // 제목 또는 저자 키워드 검색
     List<Book> findByTitleContainingIgnoreCaseOrAuthorContainingIgnoreCase(

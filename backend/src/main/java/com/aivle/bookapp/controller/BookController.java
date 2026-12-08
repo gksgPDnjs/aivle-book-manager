@@ -1,6 +1,7 @@
 package com.aivle.bookapp.controller;
 
 import com.aivle.bookapp.dto.BookCreateRequest;
+import com.aivle.bookapp.dto.BookPageResponse;
 import com.aivle.bookapp.dto.BookResponse;
 import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.dto.BookVerifyRequest;
@@ -17,6 +18,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -89,5 +91,17 @@ public class BookController {
                                            @RequestHeader(value = BOOK_PASSWORD_HEADER, required = false) String password) {
         bookService.delete(id, password);
         return ResponseEntity.noContent().build();
+    }
+
+    // 도서 검색/필터 pageable
+    @GetMapping("/search")
+    public ResponseEntity<BookPageResponse> searchBooks(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(defaultValue = "all") String filter,
+            @RequestParam(required = false) String genre,
+            @RequestParam(defaultValue = "latest") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "10") int size) {
+        return ResponseEntity.ok(bookService.search(keyword, filter, genre, sort, page, size));
     }
 }

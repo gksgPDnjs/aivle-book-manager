@@ -3,15 +3,24 @@ package com.aivle.bookapp.service;
 
 import com.aivle.bookapp.domain.Book;
 import com.aivle.bookapp.dto.BookCreateRequest;
+import com.aivle.bookapp.dto.BookPageResponse;
 import com.aivle.bookapp.dto.BookUpdateRequest;
 import com.aivle.bookapp.repository.BookRepository;
+import com.aivle.bookapp.repository.BookSpecifications;
+import com.aivle.bookapp.exception.BadRequestException;
 import com.aivle.bookapp.exception.BookNotFoundException;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 
 @Service
 @RequiredArgsConstructor
@@ -30,6 +39,12 @@ public class BookService {
     public List<Book> findAll() {
         return bookRepository.findAll(LIST_ORDER);
     }
+    
+    // 검색 정렬: latest(최근 등록순) / title(제목순), 같으면 id 오름차순으로 순서 고정
+    private static final Sort SORT_TITLE =
+            Sort.by(Sort.Order.asc("title"), Sort.Order.asc("id"));
+    private static final List<String> FILTERS = List.of("all", "withCover", "withoutCover", "favorite");
+    public static final int MAX_PAGE_SIZE = 50;
 
     // BOOK-02: 개별 도서 조회
     public Book findById(String id) {
@@ -119,5 +134,39 @@ public class BookService {
 
     private static String blankToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
+    }
+
+    // BOOK-06: 도서 검색·필터·정렬·페이지 (GET /books/search)
+    // 조건에 맞는 도서를 DB 에서 size 권만 꺼내고, 전체 개수·페이지 수를 함께 돌려준다
+    public BookPageResponse search(String keyword, String filter, String genre,
+                                   String sort, int page, int size) {
+        if (!FILTERS.contains(filter)) {
+            throw new BadRequestException("filter 는 all, withCover, withoutCover, favorite 중 하나여야 합니다.");
+        }
+        if (!"latest".equals(sort) && !"title".equals(sort)) {
+            throw new BadRequestException("sort 는 latest 또는 title 이어야 합니다.");
+        }
+        if (page < 0 || size < 1 || size > MAX_PAGE_SIZE) {
+            throw new BadRequestException("page 는 0 이상, size 는 1~" + MAX_PAGE_SIZE + " 이어야 합니다.");
+        }
+
+        // 값이 있는 조건만 and 로 묶음 (BookSpecifications 는 조건이 없으면 null 반환)
+        Specification<Book> spec = Stream.of(
+                        BookSpecifications.keyword(keyword),
+                        BookSpecifications.genre(genre),
+                        BookSpecifications.listFilter(filter))
+                .filter(Objects::nonNull)
+                .reduce((root, query, cb) -> cb.conjunction(), Specification::and);
+
+        Pageable pageable = PageRequest.of(page, size, "title".equals(sort) ? SORT_TITLE : LIST_ORDER);
+        Page<Book> result = bookRepository.findAll(spec, pageable);
+
+        // 필터 버튼 숫자는 검색 조건과 무관하게 전체 기준 (Repository 의 count 쿼리 메서드 사용)
+        long all = bookRepository.count();
+        long withCover = bookRepository.countByCoverImageUrlIsNotNull();
+        BookPageResponse.Counts counts = new BookPageResponse.Counts(
+                all, withCover, all - withCover, bookRepository.countByIsFavoriteTrue());
+
+        return BookPageResponse.of(result, counts);
     }
 }
