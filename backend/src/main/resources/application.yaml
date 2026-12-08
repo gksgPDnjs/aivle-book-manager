@@ -34,3 +34,10 @@ app:
   # 마스터 비밀번호: 환경변수 MASTER_PASSWORD 로만 설정 (코드·Git 에 실제 값 금지)
   # 비어 있으면 마스터 인증은 비활성화되고 도서 자체 비밀번호만 사용
   master-password: ${MASTER_PASSWORD:}
+  admin:
+    # 관리자 로그인 유지 시간(초) - backend/.env 의 ADMIN_SESSION_TTL_SECONDS
+    session-ttl-seconds: ${ADMIN_SESSION_TTL_SECONDS:3600}
+  seed:
+    # 서버 시작 시 DB 가 비어 있으면 4차 db.json 데이터를 불러옴 (쉼표로 여러 경로, 비우면 끔)
+    # 작업 폴더가 backend 이면 ../frontend/db.json, 프로젝트 루트이면 ./frontend/db.json
+    json-path: ${SEED_JSON_PATH:../frontend/db.json,./frontend/db.json}
