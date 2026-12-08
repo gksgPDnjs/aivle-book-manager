@@ -16,11 +16,9 @@ const API_URL = `${import.meta.env.VITE_API_URL || "http://localhost:3000"}/book
 
 function App() {
   const [page, setPage] = useState("list");
-  const [books, setBooks] = useState([]);
   const [selectedBook, setSelectedBook] = useState(null);
 
   // 도서 목록 조회 상태
-  const [listStatus, setListStatus] = useState("loading");
   const [listRequest, setListRequest] = useState(0);
 
   // M3: 도서 상세 조회 상태
@@ -74,38 +72,9 @@ function App() {
     }
   };
 
-  // 도서 목록 조회
-  useEffect(() => {
-    const controller = new AbortController();
-
-    const fetchBooks = async () => {
-      setListStatus("loading");
-
-      try {
-        const response = await fetch(API_URL, {
-          signal: controller.signal,
-        });
-
-        if (!response.ok) {
-          throw new Error("도서 목록을 불러오지 못했습니다.");
-        }
-
-        const data = await response.json();
-
-        setBooks(data);
-        setListStatus("ready");
-      } catch (error) {
-        if (controller.signal.aborted) return;
-
-        console.error("도서 목록 조회 오류:", error);
-        setListStatus("error");
-      }
-    };
-
-    fetchBooks();
-
-    return () => controller.abort();
-  }, [listRequest]);
+  // 도서 목록은 BookCatalog 가 서버(GET /books/search)에서 페이지 단위로 직접 조회한다.
+  // 등록·수정·삭제·즐겨찾기 후에는 listRequest 를 올려서 현재 페이지를 다시 불러오게 한다.
+  const reloadList = () => setListRequest((request) => request + 1);
 
   // 도서 상세 조회
   const handleBookClick = async (book) => {
@@ -190,13 +159,7 @@ function App() {
 
       const updatedBook = await response.json();
 
-      setBooks((prevBooks) =>
-        prevBooks.map((item) =>
-          String(item.id) === String(updatedBook.id)
-            ? updatedBook
-            : item
-        )
-      );
+      reloadList();
 
       setSelectedBook((prevBook) =>
         prevBook &&
@@ -237,9 +200,9 @@ function App() {
         );
       }
 
-      const savedBook = await response.json();
+      await response.json();
 
-      setBooks((prevBooks) => [...prevBooks, savedBook]);
+      reloadList();
       setPage("list");
 
       alert("도서가 등록되었습니다.");
@@ -288,13 +251,7 @@ function App() {
 
       const savedBook = await response.json();
 
-      setBooks((prevBooks) =>
-        prevBooks.map((book) =>
-          String(book.id) === String(savedBook.id)
-            ? savedBook
-            : book
-        )
-      );
+      reloadList();
 
       setSelectedBook(savedBook);
       setEditPassword("");
@@ -341,11 +298,7 @@ function App() {
         );
       }
 
-      setBooks((prevBooks) =>
-        prevBooks.filter(
-          (book) => String(book.id) !== String(selectedBook.id)
-        )
-      );
+      reloadList();
 
       setSelectedBook(null);
       setEditPassword("");
@@ -375,18 +328,14 @@ function App() {
       {/* 기존 UI: 도서 목록, 검색, 필터, 정렬, 즐겨찾기 */}
       <div hidden={page !== "list"}>
         <BookCatalog
-          books={books}
-          status={listStatus}
+          apiUrl={API_URL}
+          reloadKey={listRequest}
           onOpen={handleBookClick}
           onCreate={() => {
             setEditPassword("");
             setPage("create");
           }}
           onToggleFavorite={handleToggleFavorite}
-          onRetry={() => {
-            setListStatus("loading");
-            setListRequest((request) => request + 1);
-          }}
         />
       </div>
 

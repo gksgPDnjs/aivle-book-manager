@@ -1,5 +1,4 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import BookCard from "../components/common/BookCard";
 import BookCover from "../components/common/BookCover";
 import { GENRES } from "../genres";
@@ -13,81 +12,105 @@ const dateFormat = new Intl.DateTimeFormat("ko-KR", {
 // 한 페이지에 보여줄 도서 수
 const PAGE_SIZE = 10;
 
+// 검색어 입력 후 서버에 요청하기까지 기다리는 시간(ms). 글자마다 요청하지 않도록
+const SEARCH_DELAY = 300;
+
+// 화면의 필터 이름 → 서버 filter 값
+const COVER_FILTERS = [
+  { label: "전체", value: "all", countKey: "all" },
+  { label: "표지 있음", value: "withCover", countKey: "withCover" },
+  { label: "표지 없음", value: "withoutCover", countKey: "withoutCover" },
+  { label: "즐겨찾기", value: "favorite", countKey: "favorite" },
+];
+
+const EMPTY_RESULT = {
+  content: [],
+  totalElements: 0,
+  totalPages: 1,
+  counts: { all: 0, withCover: 0, withoutCover: 0, favorite: 0 },
+};
+
 function BookCatalog({
-  books,
-  status,
-  onRetry,
+  apiUrl,
+  reloadKey,
   onOpen,
   onCreate,
   onToggleFavorite,
 }) {
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("전체");
+  const [keyword, setKeyword] = useState(""); // 실제로 서버에 보내는 검색어 (query 를 SEARCH_DELAY 만큼 늦춰서 반영)
+  const [filter, setFilter] = useState("all");
   const [sort, setSort] = useState("latest");
   const [genreFilter, setGenreFilter] = useState("all");
   const [previewId, setPreviewId] = useState(null);
-  const [page, setPage] = useState(1);
+  const [page, setPage] = useState(1); // 화면은 1부터, 서버는 0부터
+  const [result, setResult] = useState(EMPTY_RESULT);
+  const [status, setStatus] = useState("loading");
+  const [retryKey, setRetryKey] = useState(0);
 
-  const withCoverCount = books.filter(
-    (book) => book.coverImageUrl
-  ).length;
+  // 검색어 디바운스
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setKeyword(query.trim());
+      setPage(1);
+    }, SEARCH_DELAY);
+    return () => clearTimeout(timer);
+  }, [query]);
 
-  const favoriteCount = books.filter(
-    (book) => Boolean(book.isFavorite)
-  ).length;
+  // 서버에서 현재 조건의 한 페이지만 받아오기 (GET /books/search)
+  useEffect(() => {
+    const controller = new AbortController();
 
-  const coverFilters = [
-    { label: "전체", count: books.length },
-    { label: "표지 있음", count: withCoverCount },
-    { label: "표지 없음", count: books.length - withCoverCount },
-    { label: "즐겨찾기", count: favoriteCount },
-  ];
-
-  const term = query.trim().toLocaleLowerCase();
-
-  const visible = books
-    .filter((book) => {
-      let matchesFilter = true;
-
-      if (filter === "표지 있음") {
-        matchesFilter = Boolean(book.coverImageUrl);
-      } else if (filter === "표지 없음") {
-        matchesFilter = !book.coverImageUrl;
-      } else if (filter === "즐겨찾기") {
-        matchesFilter = Boolean(book.isFavorite);
-      }
-
-      const matchesSearch = [book.title, book.author].some(
-        (value) =>
-          String(value ?? "")
-            .toLocaleLowerCase()
-            .includes(term)
-      );
-
-      const matchesGenre = genreFilter === "all" || book.genre === genreFilter;
-      return matchesFilter && matchesSearch && matchesGenre;
-    })
-    .sort((a, b) => {
-      if (sort === "title") {
-        return (a.title ?? "").localeCompare(
-          b.title ?? "",
-          "ko"
-        );
-      }
-
-      return (
-        (Date.parse(b.createdAt) || 0) -
-        (Date.parse(a.createdAt) || 0)
-      );
+    const params = new URLSearchParams({
+      filter,
+      sort,
+      page: String(page - 1),
+      size: String(PAGE_SIZE),
     });
+    if (keyword) params.set("keyword", keyword);
+    if (genreFilter !== "all") params.set("genre", genreFilter);
 
-  // 페이지네이션: 필터·정렬된 목록(visible)을 PAGE_SIZE개씩 자르기
-  const totalPages = Math.max(1, Math.ceil(visible.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages); // 삭제 등으로 페이지가 줄어도 범위 유지
-  const pageBooks = visible.slice(
-    (currentPage - 1) * PAGE_SIZE,
-    currentPage * PAGE_SIZE
-  );
+    const fetchPage = async () => {
+      try {
+        const response = await fetch(`${apiUrl}/search?${params}`, {
+          signal: controller.signal,
+        });
+
+        if (!response.ok) {
+          throw new Error("도서 목록을 불러오지 못했습니다.");
+        }
+
+        const data = await response.json();
+
+        // 삭제 등으로 마지막 페이지가 비면 실제 마지막 페이지로 이동
+        if (data.content.length === 0 && page > 1 && data.totalElements > 0) {
+          setPage(data.totalPages);
+          return;
+        }
+
+        setResult(data);
+        setStatus("ready");
+      } catch (error) {
+        if (controller.signal.aborted) return;
+
+        console.error("도서 목록 조회 오류:", error);
+        setStatus("error");
+      }
+    };
+
+    fetchPage();
+
+    return () => controller.abort();
+  }, [apiUrl, keyword, filter, genreFilter, sort, page, reloadKey, retryKey]);
+
+  const pageBooks = result.content;
+  const totalPages = result.totalPages;
+  const currentPage = Math.min(page, totalPages);
+
+  const coverFilters = COVER_FILTERS.map((item) => ({
+    ...item,
+    count: result.counts[item.countKey],
+  }));
 
   const selected =
     pageBooks.find((book) => book.id === previewId) ??
@@ -118,12 +141,12 @@ function BookCatalog({
             aria-label="도서 필터"
             role="group"
           >
-            {coverFilters.map(({ label, count }) => (
+            {coverFilters.map(({ label, value, count }) => (
               <button
                 type="button"
-                key={label}
-                aria-pressed={filter === label}
-                onClick={() => { setFilter(label); setPage(1); }}
+                key={value}
+                aria-pressed={filter === value}
+                onClick={() => { setFilter(value); setPage(1); }}
               >
                 {label}
                 {status === "ready" && <span>{count}</span>}
@@ -138,7 +161,7 @@ function BookCatalog({
               <input
                 type="search"
                 value={query}
-                onChange={(e) => { setQuery(e.target.value); setPage(1); }}
+                onChange={(e) => setQuery(e.target.value)}
                 aria-label="제목 또는 저자 검색"
                 placeholder="제목 또는 저자 검색"
               />
@@ -165,7 +188,7 @@ function BookCatalog({
             </select>
           </div>
 
-          {status === "ready" && visible.length > 0 ? (
+          {status === "ready" && pageBooks.length > 0 ? (
             <table className="catalog-table">
               <thead>
                 <tr>
@@ -279,7 +302,10 @@ function BookCatalog({
                   <button
                     type="button"
                     className="detail-link"
-                    onClick={onRetry}
+                    onClick={() => {
+                      setStatus("loading");
+                      setRetryKey((key) => key + 1);
+                    }}
                   >
                     다시 시도
                   </button>
@@ -288,7 +314,7 @@ function BookCatalog({
                 <p>도서를 불러오는 중…</p>
               ) : (
                 <p>
-                  {books.length
+                  {result.counts.all
                     ? "조건에 맞는 도서가 없어요."
                     : "첫 번째 도서를 등록해 주세요."}
                 </p>
@@ -329,7 +355,7 @@ function BookCatalog({
 
           {status === "ready" && (
             <p className="catalog-total" aria-live="polite">
-              전체 {books.length}권 중 {visible.length}권 · {currentPage}/{totalPages} 페이지
+              전체 {result.counts.all}권 중 {result.totalElements}권 · {currentPage}/{totalPages} 페이지
             </p>
           )}
         </section>
