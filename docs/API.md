@@ -1,12 +1,12 @@
 # 작가의 산책 API 명세서 V1.0
 
-> 공식 개발 명세 · 2026-12-04 · 구현 대조 기준: backend `3cef30a`. 기존 추가 기능 전체 유지 및 보안 정책에 대해 PM 승인을 받았다. 본문은 목표 계약이며 미구현 항목도 준수해야 한다. 구현 현황은 [README](../README.md)와 [구현 차이](API-decisions.md)에서 별도 관리한다.
+> 공식 개발 명세 · 2026-12-04 · 구현 대조 기준: backend `3cef30a`. 기존 추가 기능 전체 유지 및 보안 정책에 대해 PM 승인을 받았다. 본문은 목표 계약이며 미구현 항목도 준수해야 한다. 구현 현황은 [README](../README.md)와 [구현 차이](../README.md#13-최종-테스트-및-검증-결과)에서 별도 관리한다.
 
 ## 1. 적용 범위
 
 교안 필수 BOOK-01~05, AI 표지 PATCH 저장, 기존 도서 비밀번호 인증·즐겨찾기·댓글·관리자 인증/통계·AI 장르 분류를 개발 범위에 포함한다. 구현 순서는 필수 CRUD·표지 저장 우선이며 추가 기능도 V1.0 인수 대상이다. 미구현 기능은 성공한 것처럼 응답하거나 인증을 생략하지 않는다.
 
-frontend/Node 호출 경로와 camelCase·배열/객체 응답을 유지한다. **댓글 삭제만 관리자 전용으로 변경**하며, 프론트엔드의 권한 UI·쿠키 전송 수정이 필요하다. 나머지 구현 차이는 API-decisions.md에 기록한다.
+frontend/Node 호출 경로와 camelCase·배열/객체 응답을 유지한다. **댓글 삭제만 관리자 전용으로 변경**하며, 프론트엔드의 권한 UI·쿠키 전송 수정이 필요하다. 나머지 구현 차이는 README의 최종 검증 결과에 기록한다.
 
 근거: [BookController](../backend/src/main/java/com/aivle/bookapp/controller/BookController.java), [BookService](../backend/src/main/java/com/aivle/bookapp/service/BookService.java), [ERD](ERD.md), [기존 Node 서버](../frontend/server.cjs), [관리자 인증](../frontend/admin-auth.cjs), [관리자 집계](../frontend/admin-stats.cjs), 기존 fetch 코드 및 교안 필수 CRUD/AI 표지 흐름.
 
@@ -460,4 +460,4 @@ DB genre의 NULL 허용은 기존 데이터·PATCH 분류 제거를 위한 것�
 - 관리자 로그인·세션·만료·로그아웃·재시작 무효화·비허용 출처·CSRF·로그인 제한·설정 미비·쿠키 Path=/를 검증한다.
 - 등록 시 장르 지정/자동 분류·Key 누락·외부 오류/시간 초과·저장 원자성, 최대 기존 표지의 JPA/API 왕복과 React 표시를 검증한다. 실제 유료 호출 여부를 분리 기록한다.
 - 일반 목록은 createdAt 내림차순, 동률이면 id 오름차순이다. 서버 검색/필터/페이지 쿼리는 없고 클라이언트에서 처리한다. 통계 categories는 기간·분야 필터와 무관하게 전체 데이터의 선택지를 반환한다. 고정 17개 순서 후 추가 기존 장르는 한국어 이름순, 미분류는 마지막이다. byCategory는 필터된 데이터에 존재하는 분야만 count 내림차순·동률이면 한국어 label 오름차순으로 반환한다. recentBooks는 필터된 데이터를 createdAt 내림차순/id 오름차순으로 최대 10개 반환하며 날짜 불명은 마지막에 배치한다. 기간 all에는 날짜 불명·미래 도서를 포함하고 최근 7/30일은 KST 오늘 포함 시작일 00:00 이상, 현재 시각 이하로 제한한다. 알려지지 않은 category 문자열은 빈 집계이며 400이 아니다.
-- 현재 구현 차이는 [API-decisions.md](API-decisions.md), 실제 구현·테스트 결과는 [README](../README.md)에 관리한다. 설계 변경 시 V1.1 등 버전과 본문을 함께 갱신하고 영향을 받는 ERD·프론트·백엔드 담당자에게 변경 범위를 공유한다.
+- 현재 구현 차이는 [README의 구현 차이](../README.md#13-최종-테스트-및-검증-결과), 실제 구현·테스트 결과는 [README](../README.md)에 관리한다. 설계 변경 시 V1.1 등 버전과 본문을 함께 갱신하고 영향을 받는 ERD·프론트·백엔드 담당자에게 변경 범위를 공유한다.

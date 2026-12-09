@@ -49,31 +49,31 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="target-architecture-v1" value="작가의 산책  |  5차 목표 아키텍처" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=40;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v1" value="작가의 산책  |  5차 시스템 아키텍처" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=40;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="30" width="2280" height="80" />
         </mxCell>
-        <mxCell id="target-architecture-v2" value="점선: 연결 미완료 / 실선: 구현된 계층 간 호출 또는 JPA 인프라 · 실제 CRUD 통합 검증과 구분" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v2" value="React · Spring Boot · JPA · H2 / 도서·댓글 API와 관리자 세션 · 실제 배포 검증은 별도" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="70" y="125" width="2260" height="85" />
         </mxCell>
-        <mxCell id="target-architecture-v3" value="React + Vite&lt;br&gt;localhost:5173&lt;br&gt;기존 프론트엔드" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v3" value="React + Vite&lt;br&gt;localhost:5173&lt;br&gt;도서·댓글·관리자 UI" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="320" width="320" height="220" />
         </mxCell>
-        <mxCell id="target-architecture-v4" value="BookController&lt;br&gt;localhost:8080/books&lt;br&gt;5종 골격 / 현재 501" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff4e7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v4" value="REST Controllers&lt;br&gt;localhost:8080&lt;br&gt;도서 · 댓글 · 관리자 API" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff4e7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="530" y="320" width="340" height="220" />
         </mxCell>
-        <mxCell id="target-architecture-v5" value="BookService&lt;br&gt;CRUD·예외·트랜잭션&lt;br&gt;Mock 단위 테스트 9개" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v5" value="Services&lt;br&gt;CRUD · 인증 · 통계&lt;br&gt;검증 · 예외 · 트랜잭션" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1000" y="320" width="360" height="220" />
         </mxCell>
-        <mxCell id="target-architecture-v6" value="BookRepository&lt;br&gt;JpaRepository&lt;br&gt;&amp;lt;Book, String&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v6" value="JPA Repositories&lt;br&gt;Book · Comment&lt;br&gt;Specification / Pageable" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1490" y="320" width="360" height="220" />
         </mxCell>
-        <mxCell id="target-architecture-v7" value="H2 Database&lt;br&gt;mem:bookdb&lt;br&gt;BOOKS 생성 확인" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v7" value="H2 Database&lt;br&gt;mem:bookdb&lt;br&gt;BOOKS · COMMENTS" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="2000" y="320" width="340" height="220" />
         </mxCell>
-        <mxCell id="target-architecture-e8" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;dashPattern=8 5;" edge="1" parent="1" source="target-architecture-v3" target="target-architecture-v4">
+        <mxCell id="target-architecture-e8" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="target-architecture-v3" target="target-architecture-v4">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="target-architecture-e9" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;dashed=1;dashPattern=8 5;" edge="1" parent="1" source="target-architecture-v4" target="target-architecture-v5">
+        <mxCell id="target-architecture-e9" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="target-architecture-v4" target="target-architecture-v5">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
         <mxCell id="target-architecture-e10" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="target-architecture-v5" target="target-architecture-v6">
@@ -85,7 +85,7 @@
         <mxCell id="target-architecture-v12" value="HTTP" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=18;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="390" y="240" width="130" height="65" />
         </mxCell>
-        <mxCell id="target-architecture-v13" value="주입 예정" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=18;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v13" value="생성자 주입" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=16;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="880" y="240" width="110" height="65" />
         </mxCell>
         <mxCell id="target-architecture-v14" value="호출" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=18;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
@@ -94,13 +94,13 @@
         <mxCell id="target-architecture-v15" value="JPA" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=18;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1860" y="240" width="130" height="65" />
         </mxCell>
-        <mxCell id="target-architecture-v16" value="현재 확인&lt;br&gt;Book Entity · String ID · TEXT&lt;br&gt;Spring 컨텍스트/H2 초기화 통과" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v16" value="데이터 모델&lt;br&gt;String UUID · TEXT 표지&lt;br&gt;댓글 FK · ON DELETE CASCADE" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="710" width="690" height="235" />
         </mxCell>
-        <mxCell id="target-architecture-v17" value="연동 대기&lt;br&gt;Controller → Service · 입력 검증&lt;br&gt;CORS · 전역 오류 처리 · React 연결" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff4e7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v17" value="공통 처리&lt;br&gt;DTO Validation · 전역 예외&lt;br&gt;CORS localhost:5173 · 세션 검사" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff4e7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="855" y="710" width="690" height="235" />
         </mxCell>
-        <mxCell id="target-architecture-v18" value="기존 확장 기능 이전 예정&lt;br&gt;인증·즐겨찾기·댓글&lt;br&gt;관리자·통계·장르 자동 분류" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="target-architecture-v18" value="추가 기능&lt;br&gt;서버 검색 · 즐겨찾기 · 댓글&lt;br&gt;관리자 통계 · AI 장르 분류" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=26;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1650" y="710" width="690" height="235" />
         </mxCell>
       </root>
@@ -114,7 +114,7 @@
         <mxCell id="ai-cover-flow-v1" value="작가의 산책  |  AI 표지 생성 및 저장" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=40;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;fontStyle=1;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="30" width="2080" height="80" />
         </mxCell>
-        <mxCell id="ai-cover-flow-v2" value="실선: 기존 프론트 코드 흐름 / 점선: Spring 저장·응답 목표 경로 · 현재 HTTP는 501" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v2" value="브라우저 직접 생성 → Data URL 선택 → 인증된 PATCH 저장 → H2 → GET 재조회" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="70" y="125" width="2060" height="85" />
         </mxCell>
         <mxCell id="ai-cover-flow-v3" value="React&lt;br&gt;도서 제목·내용·사용자 API Key&lt;br&gt;생성 버튼" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
@@ -126,13 +126,13 @@
         <mxCell id="ai-cover-flow-v5" value="React&lt;br&gt;Base64 → PNG Data URL&lt;br&gt;미리보기 · 표지 1개 선택" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1420" y="270" width="620" height="190" />
         </mxCell>
-        <mxCell id="ai-cover-flow-v6" value="Spring Boot /books/{id}&lt;br&gt;표지 수정 Service·TEXT 매핑 있음&lt;br&gt;Controller 연결·대용량 검증 대기" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff4e7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v6" value="Spring Boot /books/{id}&lt;br&gt;X-Book-Password · PATCH&lt;br&gt;Controller → Service → Repository" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fff4e7;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1420" y="720" width="620" height="190" />
         </mxCell>
-        <mxCell id="ai-cover-flow-v7" value="H2 / BOOKS&lt;br&gt;cover_image_url 저장 목표&lt;br&gt;실제 JPA 왕복 미검증" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v7" value="H2 / BOOKS&lt;br&gt;cover_image_url · TEXT&lt;br&gt;Data URL 저장 · 조회" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f4ed;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="700" y="720" width="430" height="190" />
         </mxCell>
-        <mxCell id="ai-cover-flow-v8" value="React&lt;br&gt;목록·상세에서 표지 표시&lt;br&gt;Spring 응답 연동 목표" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v8" value="React&lt;br&gt;목록 · 상세 표지 표시&lt;br&gt;새로고침 후 재조회" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=25;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="60" y="720" width="400" height="190" />
         </mxCell>
         <mxCell id="ai-cover-flow-e9" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=none;endArrow=block;startFill=1;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="ai-cover-flow-v3" target="ai-cover-flow-v4">
@@ -147,19 +147,19 @@
         <mxCell id="ai-cover-flow-v12" value="② 이미지 응답&lt;br&gt;③ Data URL 변환" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1150" y="240" width="250" height="100" />
         </mxCell>
-        <mxCell id="ai-cover-flow-e13" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=none;endArrow=block;startFill=1;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;dashed=1;dashPattern=8 5;" edge="1" parent="1" source="ai-cover-flow-v5" target="ai-cover-flow-v6">
+        <mxCell id="ai-cover-flow-e13" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=none;endArrow=block;startFill=1;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="ai-cover-flow-v5" target="ai-cover-flow-v6">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="ai-cover-flow-v14" value="④ PATCH /books/{id}&lt;br&gt;coverImageUrl 전달&lt;br&gt;별도 표지 저장 API 없음" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v14" value="④ PATCH /books/{id}&lt;br&gt;coverImageUrl + 인증 헤더&lt;br&gt;기존 도서 수정 API 재사용" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1790" y="505" width="350" height="175" />
         </mxCell>
-        <mxCell id="ai-cover-flow-e15" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;dashed=1;dashPattern=8 5;" edge="1" parent="1" source="ai-cover-flow-v6" target="ai-cover-flow-v7">
+        <mxCell id="ai-cover-flow-e15" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=block;endArrow=block;startFill=1;endFill=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="ai-cover-flow-v6" target="ai-cover-flow-v7">
           <mxGeometry as="geometry" relative="1" />
         </mxCell>
-        <mxCell id="ai-cover-flow-v16" value="⑤ JPA 저장·조회&lt;br&gt;(목표)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v16" value="⑤ JPA 저장 · 조회" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=20;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="1150" y="650" width="250" height="100" />
         </mxCell>
-        <mxCell id="ai-cover-flow-e17" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=none;endArrow=block;startFill=1;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;dashed=1;dashPattern=8 5;" edge="1" parent="1" source="ai-cover-flow-v6" target="ai-cover-flow-v8">
+        <mxCell id="ai-cover-flow-e17" style="edgeStyle=none;html=1;strokeColor=#627991;strokeWidth=3;startArrow=none;endArrow=block;startFill=1;endFill=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="ai-cover-flow-v6" target="ai-cover-flow-v8">
           <mxGeometry as="geometry" relative="1">
             <Array as="points">
               <mxPoint x="1730" y="1030" />
@@ -167,7 +167,7 @@
             </Array>
           </mxGeometry>
         </mxCell>
-        <mxCell id="ai-cover-flow-v18" value="⑥ Backend 응답 후 화면 반영 — Spring 연동 예정" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
+        <mxCell id="ai-cover-flow-v18" value="⑥ Backend 응답 후 목록 · 상세 표지 반영" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#e7f0fb;strokeColor=#627991;strokeWidth=2;fontColor=#20354b;fontSize=23;fontFamily=Malgun Gothic;align=center;verticalAlign=middle;spacing=12;text;strokeColor=none;fillColor=none;" vertex="1" parent="1">
           <mxGeometry as="geometry" x="650" y="1045" width="1250" height="70" />
         </mxCell>
       </root>
